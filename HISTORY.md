@@ -1,5 +1,8 @@
 # Version  history for bfgcardplay
 
+## Version 1.2.10 - 14 July 2026
+1. CARDVALUES from bridgeobjects
+
 ## Version 1.2.9 - 14 July 2026
 1. Define Logging dir
 
@@ -197,4 +200,5 @@
 
 ## Version 0.0.0 - 3 July 2021
 1. Created
+
 

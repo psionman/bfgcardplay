@@ -4,8 +4,7 @@ import inspect
 import random
 
 from bfgdealer import Trick
-from bridgeobjects import SUITS, Card, Suit
-from bridgeobjects.constants import CARD_VALUES
+from bridgeobjects import SUITS, Card, Suit, CARD_VALUES
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.defender_play import (
