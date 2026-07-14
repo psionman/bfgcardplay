@@ -1,24 +1,29 @@
 """Fourth seat card play for defender."""
 
+import inspect
 import random
 
-from bridgeobjects.src.constants import CARD_VALUES
-
-import inspect
-
-from bridgeobjects import SUITS, Card, Suit
 from bfgdealer import Trick
+from bridgeobjects import SUITS, Card, Suit
+from bridgeobjects.constants import CARD_VALUES
 
-from bfgcardplay.logger import log
 import bfgcardplay.global_variables as global_vars
+from bfgcardplay.defender_play import (
+    best_discard,
+    get_hilo_signal_card,
+    signal_card,
+    surplus_card,
+)
+from bfgcardplay.fourth_seat import FourthSeat
+from bfgcardplay.logger import log
 from bfgcardplay.player import Player
 from bfgcardplay.utilities import (
-    get_list_of_best_scores, get_suit_strength, trick_card_values)
-from bfgcardplay.fourth_seat import FourthSeat
-from bfgcardplay.defender_play import (
-    get_hilo_signal_card, signal_card, surplus_card, best_discard)
+    get_list_of_best_scores,
+    get_suit_strength,
+    trick_card_values,
+)
 
-MODULE_COLOUR = 'cyan'
+MODULE_COLOUR = "cyan"
 PLAYER_INDEX = 3
 
 
@@ -55,9 +60,10 @@ class FourthSeatDefender(FourthSeat):
             while value > 1:
                 value -= 1
                 card = Card(CARD_VALUES[value], trick.suit.name)
-                if (card in unplayed_cards and
-                        card not in player.dummys_unplayed_cards[
-                            trick.suit.name]):
+                if (
+                    card in unplayed_cards
+                    and card not in player.dummys_unplayed_cards[trick.suit.name]
+                ):
                     play_winner = True
                     break
             if play_winner:
@@ -87,8 +93,7 @@ class FourthSeatDefender(FourthSeat):
             if player.trump_cards:
                 if values[0] > values[1] or values[2] > values[1]:
                     for card in player.trump_cards[::-1]:
-                        if (card.value + 13 > values[0]
-                                and card.value + 13 > values[2]):
+                        if card.value + 13 > values[0] and card.value + 13 > values[2]:
                             return log(inspect.stack(), card)
 
         # Do not signal with winners

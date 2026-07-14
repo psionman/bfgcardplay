@@ -1,16 +1,36 @@
 [project]
 name = "bfgcardplay"
-version = "1.2.8"
+version = "1.2.9"
 description = "Cardplay for BfG"
 authors = [
-    {name = "Jeff",email = "jeffwatkins2000@gmail.com"}
+    { name = "Jeff", email = "jeffwatkins2000@gmail.com" },
 ]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "bfgdealer>=0.0.27",
+    "bridgeobjects>=0.1.30",
 ]
 
-
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
+requires = [
+    "poetry-core>=2.0.0,<3.0.0",
+]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "jedi>=0.19.2",
+    "ruff>=0.11.0",
+    "bfgcardplay",
+]
+
+[tool.uv.workspace]
+members = [
+    ".",
+]
+
+[tool.uv.sources.bfgcardplay]
+workspace = true
+editable = true
