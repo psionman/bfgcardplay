@@ -21,7 +21,7 @@ def _log_file() -> Path:
     if override:
         log_dir = Path(override)
     else:
-        log_dir = Path(__file__).resolve().parent.parent / "logs"
+        log_dir = Path(__file__).resolve().parent.parent.parent / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     return Path(log_dir, LOG_FILE_NAME)
 
@@ -34,7 +34,9 @@ f_handler.setLevel(logging.DEBUG)
 
 # Create formatters and add it to handlers
 c_format = logging.Formatter("bfgcp: %(message)s")
-f_format = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+f_format = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 c_handler.setFormatter(c_format)
 f_handler.setFormatter(f_format)
 

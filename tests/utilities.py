@@ -1,8 +1,8 @@
 from pathlib import Path
+
 from bridgeobjects import load_pbn
 
-
-TEST_PATH = Path('tests', 'test_data')
+TEST_PATH = Path("tests", "test_data")
 
 
 def get_boards(file_name: str) -> dict[str, object]:
@@ -16,5 +16,7 @@ def get_boards(file_name: str) -> dict[str, object]:
         for trick in board.tricks:
             played_cards += trick.cards
         for hand in board.hands.values():
-            hand.unplayed_cards = [card for card in hand.cards if card not in played_cards]
+            hand.unplayed_cards = [
+                card for card in hand.cards if card not in played_cards
+            ]
     return boards

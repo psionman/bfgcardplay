@@ -12,12 +12,6 @@ dependencies = [
     "bridgeobjects>=0.1.30",
 ]
 
-[build-system]
-requires = [
-    "poetry-core>=2.0.0,<3.0.0",
-]
-build-backend = "poetry.core.masonry.api"
-
 [dependency-groups]
 dev = [
     "pytest",
@@ -26,6 +20,8 @@ dev = [
     "bfgcardplay",
 ]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 [tool.ruff]
 line-length = 79
 target-version = "py311"

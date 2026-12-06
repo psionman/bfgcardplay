@@ -17,7 +17,7 @@ SEPARATOR = "x" * 100
 def main():
     try:
         _generate_boards()
-    except:
+    except Exception:
         log_stream = StringIO()
         logging.basicConfig(stream=log_stream, level=logging.ERROR)
         logging.error("Exception occurred", exc_info=True)

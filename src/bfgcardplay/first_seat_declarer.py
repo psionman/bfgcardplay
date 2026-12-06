@@ -38,6 +38,7 @@ class FirstSeatDeclarer(FirstSeat):
                 ][-1]
             log(inspect.stack(), f"{card}")
             return card
+
         if not player.suit_cards[suit.name]:
             raise ValueError(f"No cards for {suit}")
         if (
@@ -45,6 +46,7 @@ class FirstSeatDeclarer(FirstSeat):
             and player.suit_cards[manager.winning_suit.name]
         ):
             return self._select_card_from_manager_winning_suit(manager)
+
         card = self._select_lead_card(manager, suit)
         log(inspect.stack(), f"{card}")
         return card
