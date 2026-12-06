@@ -1,15 +1,15 @@
 """Third seat card play for declarer."""
 
-from bridgeobjects import SUITS, Card, Suit
-
 import inspect
 
+from bridgeobjects import SUITS, Card, Suit
+
 import bfgcardplay.global_variables as global_vars
+from bfgcardplay.declarer_play import card_combinations
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player, SuitCards
 from bfgcardplay.third_seat import ThirdSeat
-from bfgcardplay.declarer_play import card_combinations
-from bfgcardplay.utilities import trick_card_values, play_lowest_winning_card
+from bfgcardplay.utilities import play_lowest_winning_card, trick_card_values
 
 
 class ThirdSeatDeclarer(ThirdSeat):
@@ -42,9 +42,11 @@ class ThirdSeatDeclarer(ThirdSeat):
 
         # This is a suit to develop
         suit_to_develop = manager.suit_to_develop(player.seat)
-        if (suit_to_develop and
-                suit_to_develop == trick.suit and
-                player.suit_cards[suit_to_develop]):
+        if (
+            suit_to_develop
+            and suit_to_develop == trick.suit
+            and player.suit_cards[suit_to_develop]
+        ):
             card = self._select_card_in_suit_to_develop(suit_to_develop)
             return card
 
@@ -54,8 +56,10 @@ class ThirdSeatDeclarer(ThirdSeat):
             return winning_card
 
         # Cover honour with honour
-        if (trick.cards[1].is_honour and
-                trick.cards[1].value > trick.cards[0].value):
+        if (
+            trick.cards[1].is_honour
+            and trick.cards[1].value > trick.cards[0].value
+        ):
             for card in cards[::-1]:
                 if card.value > trick.cards[1].value:
                     return log(inspect.stack(), card)
@@ -99,9 +103,11 @@ class ThirdSeatDeclarer(ThirdSeat):
             return card
 
         # Play next to top card if winner
-        if (cards[0].is_honour and
-                cards[0].value == cards[1].value + 1 and
-                cards[1].value > trick.cards[1].value):
+        if (
+            cards[0].is_honour
+            and cards[0].value == cards[1].value + 1
+            and cards[1].value > trick.cards[1].value
+        ):
             return log(inspect.stack(), cards[1])
 
         # Play bottom of tenace if missing King
@@ -112,8 +118,10 @@ class ThirdSeatDeclarer(ThirdSeat):
         # Force out honour
         opps_unplayed_cards = player.opponents_unplayed_cards[suit.name]
         if len(cards) > 1 and len(opps_unplayed_cards) > 1:
-            if (cards[1].value > opps_unplayed_cards[1].value and
-                    cards[1].value > trick.cards[1].value):
+            if (
+                cards[1].value > opps_unplayed_cards[1].value
+                and cards[1].value > trick.cards[1].value
+            ):
                 return log(inspect.stack(), cards[1])
 
         # Play winner if needed to make contract
@@ -135,8 +143,10 @@ class ThirdSeatDeclarer(ThirdSeat):
 
         if not player.is_winner_declarer(trick.cards[0], trick):
             for index, card in enumerate(cards[:-1]):
-                if (card.value > trick.cards[1].value and
-                        card. value > cards[index+1].value + 1):
+                if (
+                    card.value > trick.cards[1].value
+                    and card.value > cards[index + 1].value + 1
+                ):
                     return log(inspect.stack(), card)
 
         return log(inspect.stack(), cards[-1])
@@ -156,11 +166,13 @@ class ThirdSeatDeclarer(ThirdSeat):
     def _missing_ace(self, suit) -> Card:
         player = self.player
         manager = global_vars.manager
-        if manager.suit_strategy(player.seat)[suit.name] == 'missing_ace':
+        if manager.suit_strategy(player.seat)[suit.name] == "missing_ace":
             if not self.trick.cards[0].is_honour:
                 for card in self.cards:
-                    if (card.is_honour and
-                            card.value > self.trick.cards[1].value):
+                    if (
+                        card.is_honour
+                        and card.value > self.trick.cards[1].value
+                    ):
                         return log(inspect.stack(), card)
         return None
 
@@ -169,12 +181,12 @@ class ThirdSeatDeclarer(ThirdSeat):
         trick = self.trick
         cards = self.cards
         manager = global_vars.manager
-        (ace, king, queen, jack) = SuitCards(suit.name).cards('A', 'J')
+        (ace, king, queen, jack) = SuitCards(suit.name).cards("A", "J")
         missing_king = manager.missing_king[player.seat][suit.name]
         if missing_king:
             if ace in cards and queen not in cards and trick.cards[0] != queen:
                 return log(inspect.stack(), ace)
-        if manager.suit_strategy(player.seat)[suit.name] == 'missing_king':
+        if manager.suit_strategy(player.seat)[suit.name] == "missing_king":
             if trick.cards[0] == queen or trick.cards[0] == jack:
                 return log(inspect.stack(), cards[-1])
         return None
@@ -182,10 +194,10 @@ class ThirdSeatDeclarer(ThirdSeat):
     def _missing_queen(self, suit) -> Card:
         player = self.player
         manager = global_vars.manager
-        (ace, king, queen, jack) = SuitCards(suit.name).cards('A', 'J')
+        (ace, king, queen, jack) = SuitCards(suit.name).cards("A", "J")
         missing_queen = queen in player.opponents_unplayed_cards[suit.name]
         manage_strategy = manager.suit_strategy(player.seat)[suit.name]
-        if (manage_strategy == 'missing_queen' and missing_queen):
+        if manage_strategy == "missing_queen" and missing_queen:
             card = self._get_winning_card()
             if card:
                 return card
@@ -210,9 +222,11 @@ class ThirdSeatDeclarer(ThirdSeat):
 
         # Look for tenace about a threat card and play lower card
         (higher_card, lower_card) = player.card_from_tenace_threat()
-        if (lower_card and
-                lower_card.value > values[0] and
-                lower_card.value > values[1]):
+        if (
+            lower_card
+            and lower_card.value > values[0]
+            and lower_card.value > values[1]
+        ):
             return log(inspect.stack(), lower_card)
 
         # Is this a suit to develop?
@@ -250,9 +264,11 @@ class ThirdSeatDeclarer(ThirdSeat):
             return card
 
         # Push out honour
-        if (cards[0].is_honour and
-                not player.is_winner_declarer(cards[0]) and
-                len(cards) > 1):
+        if (
+            cards[0].is_honour
+            and not player.is_winner_declarer(cards[0])
+            and len(cards) > 1
+        ):
             return log(inspect.stack(), cards[1])
 
         # Overtake partner if appropriate
@@ -282,18 +298,26 @@ class ThirdSeatDeclarer(ThirdSeat):
         cards = self.cards
         if trick.cards[0].value < cards[0].value:
             values = trick_card_values(trick, player.trump_suit)
-            is_winner = (player.is_winner_declarer(trick.cards[0], trick) and
-                         values[0] > values[1])
-            if (len(player.partners_unplayed_cards[trick.suit.name]) > 1 and
-                    is_winner):
+            is_winner = (
+                player.is_winner_declarer(trick.cards[0], trick)
+                and values[0] > values[1]
+            )
+            if (
+                len(player.partners_unplayed_cards[trick.suit.name]) > 1
+                and is_winner
+            ):
                 return log(inspect.stack(), cards[-1])
 
             our_cards = player.our_unplayed_cards[trick.suit.name]
-            partners_length = len(player.partners_unplayed_cards[trick.suit.name])
+            partners_length = len(
+                player.partners_unplayed_cards[trick.suit.name]
+            )
             my_length = len(player.unplayed_cards[trick.suit.name])
-            if (player.is_winner_declarer(our_cards[0], trick) and
-                    player.is_winner_declarer(our_cards[1], trick) and
-                    my_length < partners_length):
+            if (
+                player.is_winner_declarer(our_cards[0], trick)
+                and player.is_winner_declarer(our_cards[1], trick)
+                and my_length < partners_length
+            ):
                 return log(inspect.stack(), cards[0])
         return None
 
@@ -309,20 +333,26 @@ class ThirdSeatDeclarer(ThirdSeat):
                 if card.suit == player.trump_suit:
                     card_value += 13
 
-                if (card_value > values[0] + 1 and
-                        card_value > values[1] and
-                        card.value != cards[index+1].value + 1):
+                if (
+                    card_value > values[0] + 1
+                    and card_value > values[1]
+                    and card.value != cards[index + 1].value + 1
+                ):
                     if not self._ace_is_deprecated(trick, card):
                         return log(inspect.stack(), card)
         return None
 
     def _cover_honour_with_honour(self) -> Card:
         trick = self.trick
-        if (trick.cards[1].is_honour and
-                trick.cards[1].value > trick.cards[0].value):
+        if (
+            trick.cards[1].is_honour
+            and trick.cards[1].value > trick.cards[0].value
+        ):
             for card in self.cards[::-1]:
-                if (card.value > trick.cards[0].value and
-                        card.value > trick.cards[1].value):
+                if (
+                    card.value > trick.cards[0].value
+                    and card.value > trick.cards[1].value
+                ):
                     return log(inspect.stack(), card)
 
     def _get_card_over_top_of_tenace(self) -> Card:
@@ -341,11 +371,15 @@ class ThirdSeatDeclarer(ThirdSeat):
         trick = self.trick
         cards = self.cards
         opps_unplayed_cards = player.opponents_unplayed_cards[trick.suit]
-        if (player.holds_all_winners_in_suit(trick.suit, trick) or
-                player.sure_tricks.count >= 13 - player.trick_number):
+        if (
+            player.holds_all_winners_in_suit(trick.suit, trick)
+            or player.sure_tricks.count >= 13 - player.trick_number
+        ):
             if opps_unplayed_cards:
-                if (trick.cards[0].value > opps_unplayed_cards[0].value and
-                        trick.cards[0].value > trick.cards[1].value):
+                if (
+                    trick.cards[0].value > opps_unplayed_cards[0].value
+                    and trick.cards[0].value > trick.cards[1].value
+                ):
                     return log(inspect.stack(), cards[-1])
                 else:
                     card = play_lowest_winning_card(player, cards, trick)
@@ -359,8 +393,10 @@ class ThirdSeatDeclarer(ThirdSeat):
         opps_unplayed_cards = player.opponents_unplayed_cards[trick.suit]
         if player.holds_all_winners_in_suit(trick.suit, trick):
             if opps_unplayed_cards:
-                if (trick.cards[0].value > opps_unplayed_cards[0].value and
-                        trick.cards[0].value > trick.cards[1].value):
+                if (
+                    trick.cards[0].value > opps_unplayed_cards[0].value
+                    and trick.cards[0].value > trick.cards[1].value
+                ):
                     return log(inspect.stack(), cards[-1])
                 else:
                     return log(inspect.stack(), cards[0])
@@ -373,8 +409,10 @@ class ThirdSeatDeclarer(ThirdSeat):
         manager = global_vars.manager
         opponents_cards = []
         manage_strategy = manager.suit_strategy(player.seat)[trick.suit.name]
-        if (manager.suit_to_develop(player.seat) == trick.suit or
-                manage_strategy == 'missing_queen'):
+        if (
+            manager.suit_to_develop(player.seat) == trick.suit
+            or manage_strategy == "missing_queen"
+        ):
             opponents_cards = player.opponents_unplayed_cards[trick.suit.name]
 
             card = self._card_from_tenace_in_my_hand(cards)
@@ -429,8 +467,11 @@ class ThirdSeatDeclarer(ThirdSeat):
 
         # Find card to discard
         if player.trump_suit:
-            suits = {suit_name: suit for suit_name, suit in SUITS.items()
-                     if suit_name != player.trump_suit.name}
+            suits = {
+                suit_name: suit
+                for suit_name, suit in SUITS.items()
+                if suit_name != player.trump_suit.name
+            }
         else:
             suits = {suit_name: suit for suit_name, suit in SUITS.items()}
 
@@ -443,14 +484,20 @@ class ThirdSeatDeclarer(ThirdSeat):
                 opponents_cards = player.opponents_unplayed_cards[suit_name]
                 if opponents_cards:
                     unplayed_cards = player.unplayed_cards[suit_name]
-                    if (our_cards[0].value < opponents_cards[0].value and
-                            len(unplayed_cards) > len(opponents_cards) / 2):
-                        return log(inspect.stack(),
-                                   player.suit_cards[suit_name][-1])
-                elif (player.board.contract.denomination.is_suit and
-                      not self.player.is_declarer):
-                    return log(inspect.stack(),
-                               player.suit_cards[suit_name][-1])
+                    if (
+                        our_cards[0].value < opponents_cards[0].value
+                        and len(unplayed_cards) > len(opponents_cards) / 2
+                    ):
+                        return log(
+                            inspect.stack(), player.suit_cards[suit_name][-1]
+                        )
+                elif (
+                    player.board.contract.denomination.is_suit
+                    and not self.player.is_declarer
+                ):
+                    return log(
+                        inspect.stack(), player.suit_cards[suit_name][-1]
+                    )
 
         # Only trumps left
         if not suit_length:
@@ -459,9 +506,10 @@ class ThirdSeatDeclarer(ThirdSeat):
         # Return smallest in longest suit
         # TODO we might not want to do this
         sorted_suit_length = {
-            key: value for key, value in sorted(suit_length.items(),
-                                                key=lambda item: item[1],
-                                                reverse=True)
-            }
+            key: value
+            for key, value in sorted(
+                suit_length.items(), key=lambda item: item[1], reverse=True
+            )
+        }
         long_suit = list(sorted_suit_length)[0]
         return log(inspect.stack(), player.suit_cards[long_suit][-1])

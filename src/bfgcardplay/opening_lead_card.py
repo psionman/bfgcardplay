@@ -1,17 +1,15 @@
 """
-    Opening leads for Card Player class.
+Opening leads for Card Player class.
 
-    Returns  a card_player_components PlayedCard which includes
-    name: str
-    reason: str
+Returns  a card_player_components PlayedCard which includes
+name: str
+reason: str
 """
 
 import inspect
 
-from bfgcardplay.logger import log
 from bfgcardplay.card_player_components import SelectedCard
-
-MODULE_COLOUR = 'blue'
+from bfgcardplay.logger import log
 
 
 def opening_lead_card(suit_cards, contract):
@@ -44,7 +42,7 @@ def _select_card_from_suit(cards, contract):
 
     # Singletons
     if len(cards) == 1:
-        return log(inspect.stack(), (cards[0], '015'))
+        return log(inspect.stack(), (cards[0], "015"))
 
     # Suits with 4 or more cards
     if len(cards) >= 4:
@@ -60,34 +58,34 @@ def _select_card_for_suit_contract(cards):
     # overrides Basic Bridge for 4 card suits
 
     # Suit headed by an A
-    if cards[0].rank == 'A':
-        return log(inspect.stack(), (cards[0], '013'))
+    if cards[0].rank == "A":
+        return log(inspect.stack(), (cards[0], "013"))
 
     top_of_solid_sequence = solid_sequence(cards)
     if top_of_solid_sequence:
-        return log(inspect.stack(), (top_of_solid_sequence, '020'))
+        return log(inspect.stack(), (top_of_solid_sequence, "020"))
 
     top_of_near_sequence = near_sequence(cards)
     if top_of_near_sequence:
-        return log(inspect.stack(), (top_of_near_sequence, '021'))
+        return log(inspect.stack(), (top_of_near_sequence, "021"))
 
     top_of_internal_sequence = internal_sequence(cards)
     if top_of_internal_sequence:
-        return log(inspect.stack(), (top_of_internal_sequence, '022'))
+        return log(inspect.stack(), (top_of_internal_sequence, "022"))
 
     top_of_touching_honours = touching_honours(cards)
     if top_of_touching_honours:
-        return log(inspect.stack(), (top_of_touching_honours, '023'))
+        return log(inspect.stack(), (top_of_touching_honours, "023"))
 
     # With 4 rags, lead second highest
     if len(cards) >= 4:
         if not cards[0].is_honour:
             if len(cards) > 4:
-                return log(inspect.stack(), (cards[3], '004'))
-            return log(inspect.stack(), (cards[1], '014'))
+                return log(inspect.stack(), (cards[3], "004"))
+            return log(inspect.stack(), (cards[1], "014"))
 
     # With an honour, lead fourth highest
-    return log(inspect.stack(), (cards[3], '004'))
+    return log(inspect.stack(), (cards[3], "004"))
 
 
 def _select_card_for_nt_contract(cards):
@@ -95,77 +93,79 @@ def _select_card_for_nt_contract(cards):
 
     top_of_solid_sequence = solid_sequence(cards)
     if top_of_solid_sequence:
-        return log(inspect.stack(), (top_of_solid_sequence, '020'))
+        return log(inspect.stack(), (top_of_solid_sequence, "020"))
 
     top_of_near_sequence = near_sequence(cards)
     if top_of_near_sequence:
-        return log(inspect.stack(), (top_of_near_sequence, '021'))
+        return log(inspect.stack(), (top_of_near_sequence, "021"))
 
     # if top_of_near_sequence:
     #     return log(inspect.stack(), (top_of_near_sequence, '021'))
 
     top_of_internal_sequence = internal_sequence(cards)
     if top_of_internal_sequence:
-        return log(inspect.stack(), (top_of_internal_sequence, '022'))
+        return log(inspect.stack(), (top_of_internal_sequence, "022"))
 
     # With 4 rags, lead second highest
     if len(cards) >= 4:
         if not cards[0].is_honour:
             if len(cards) > 4:
-                return log(inspect.stack(), (cards[3], '004'))
-            return log(inspect.stack(), (cards[1], '014'))
+                return log(inspect.stack(), (cards[3], "004"))
+            return log(inspect.stack(), (cards[1], "014"))
 
     # Lead fourth highest
-    return log(inspect.stack(), (cards[3], '004'))
+    return log(inspect.stack(), (cards[3], "004"))
 
 
 def _select_card_from_triplet(cards, contract):
     """Return the correct card from a three card suit."""
 
     # Suit headed by A and no K in a NT contract
-    if cards[0].rank == 'A' and cards[1].rank != 'K':
+    if cards[0].rank == "A" and cards[1].rank != "K":
         if contract.is_nt:
-            return log(inspect.stack(), (cards[2], '007'))
-        return log(inspect.stack(), (cards[0], '013'))
+            return log(inspect.stack(), (cards[2], "007"))
+        return log(inspect.stack(), (cards[0], "013"))
 
-    if cards[0].rank == 'A' and cards[1].rank == 'K':
-        return log(inspect.stack(), (cards[0], '013'))
+    if cards[0].rank == "A" and cards[1].rank == "K":
+        return log(inspect.stack(), (cards[0], "013"))
 
     # Suit headed by an honour and adjacent card
     if cards[0].is_honour and _are_adjacent(cards[0], cards[1]):
-        return log(inspect.stack(), (cards[0], '003'))
+        return log(inspect.stack(), (cards[0], "003"))
 
     # Suit headed by an honour: top of two touching cards
-    if (cards[1].is_honour and _are_adjacent(cards[1], cards[2])):
-        return log(inspect.stack(), (cards[1], '008'))
+    if cards[1].is_honour and _are_adjacent(cards[1], cards[2]):
+        return log(inspect.stack(), (cards[1], "008"))
 
     # Suit headed by two honours
-    if (cards[0].is_honour and cards[1].is_honour):
-        return log(inspect.stack(), (cards[2], '010'))
+    if cards[0].is_honour and cards[1].is_honour:
+        return log(inspect.stack(), (cards[2], "010"))
 
     # Suit headed by a single honour
-    if (cards[0].is_honour and not cards[1].is_honour):
-        return log(inspect.stack(), (cards[2], '007'))
+    if cards[0].is_honour and not cards[1].is_honour:
+        return log(inspect.stack(), (cards[2], "007"))
 
     # Return middle card
-    return log(inspect.stack(), (cards[1], '005'))
+    return log(inspect.stack(), (cards[1], "005"))
 
 
 def _select_card_from_doubleton(cards):
     """Return the correct card from a two card suit."""
-    if cards[0].rank == 'A' and cards[1].rank == 'K':
-        return log(inspect.stack(), (cards[1], '002'))
-    return log(inspect.stack(), (cards[0], '001'))
+    if cards[0].rank == "A" and cards[1].rank == "K":
+        return log(inspect.stack(), (cards[1], "002"))
+    return log(inspect.stack(), (cards[0], "001"))
 
 
 def solid_sequence(cards):
     """Returns the top of the solid sequence if there is one, or None."""
     if len(cards) < 3:
         return None
-    for index in range(len(cards)-2):
-        if (cards[index].value == cards[index+1].value + 1 and
-                cards[index+1].value == cards[index+2].value + 1 and
-                cards[index].value >= 9):
+    for index in range(len(cards) - 2):
+        if (
+            cards[index].value == cards[index + 1].value + 1
+            and cards[index + 1].value == cards[index + 2].value + 1
+            and cards[index].value >= 9
+        ):
             return cards[index]
     return None
 
@@ -174,10 +174,12 @@ def near_sequence(cards):
     """Returns the top of the near sequence if there is one, or None."""
     if len(cards) < 3:
         return None
-    for index in range(len(cards)-2):
-        if (cards[index].value == cards[index+1].value + 1 and
-                cards[index+1].value == cards[index+2].value + 2 and
-                cards[index].value >= 9):
+    for index in range(len(cards) - 2):
+        if (
+            cards[index].value == cards[index + 1].value + 1
+            and cards[index + 1].value == cards[index + 2].value + 2
+            and cards[index].value >= 9
+        ):
             return cards[index]
     return None
 
@@ -195,10 +197,12 @@ def internal_sequence(cards):
 
 def _find_internal_sequence(cards, index):
     for offset in range(2, 5):  # Check Q, J and T
-        if (cards[index].value == cards[index+1].value + offset and
-                cards[index+1].value == cards[index+2].value + 1 and
-                cards[index+1].is_honour):
-            return cards[index+1]
+        if (
+            cards[index].value == cards[index + 1].value + offset
+            and cards[index + 1].value == cards[index + 2].value + 1
+            and cards[index + 1].is_honour
+        ):
+            return cards[index + 1]
     return None
 
 
@@ -206,8 +210,10 @@ def touching_honours(cards):
     """Returns the top of the touching honours if there is one, or None."""
     if len(cards) < 3:
         return None
-    for index in range(len(cards)-1):
-        if (cards[index].value == cards[index+1].value + 1 and
-                cards[index].value >= 12):
+    for index in range(len(cards) - 1):
+        if (
+            cards[index].value == cards[index + 1].value + 1
+            and cards[index].value >= 12
+        ):
             return cards[index]
     return None

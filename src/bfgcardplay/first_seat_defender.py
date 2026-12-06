@@ -1,16 +1,14 @@
-""" First seat card play for defender."""
+"""First seat card play for defender."""
 
 import inspect
 
-from bridgeobjects import SUITS, Card, Suit, CARD_VALUES
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
+import bfgcardplay.global_variables as global_vars
+from bfgcardplay.defender_play import dummy_is_short_trump_hand
+from bfgcardplay.first_seat import FirstSeat
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player
-from bfgcardplay.first_seat import FirstSeat
-from bfgcardplay.defender_play import dummy_is_short_trump_hand
-import bfgcardplay.global_variables as global_vars
-
-MODULE_COLOUR = 'blue'
 
 
 class FirstSeatDefender(FirstSeat):
@@ -29,7 +27,7 @@ class FirstSeatDefender(FirstSeat):
         else:
             suit = self._select_suit_for_suit_contract()
         if not player.unplayed_cards[suit]:
-            raise ValueError(f'No cards for {suit}')
+            raise ValueError(f"No cards for {suit}")
         card = self._select_card_from_suit(suit)
         return card
 
@@ -53,9 +51,11 @@ class FirstSeatDefender(FirstSeat):
 
         # Select suit if partner likes it
         for suit in SUITS:
-            if (manager.like_dislike(player.partner_seat, suit) and
-                    player.unplayed_cards[suit] and
-                    player.dummys_suit_cards[suit]):
+            if (
+                manager.like_dislike(player.partner_seat, suit)
+                and player.unplayed_cards[suit]
+                and player.dummys_suit_cards[suit]
+            ):
                 return log(inspect.stack(), Suit(suit))
 
         # Select a suit if not deprecated
@@ -102,9 +102,11 @@ class FirstSeatDefender(FirstSeat):
         if player.trump_suit:
             for suit in SUITS:
                 if suit != player.trump_suit and player.unplayed_cards[suit]:
-                    if (len(player.dummys_unplayed_cards[suit]) == 1 and
-                            player.is_winner_defender(
-                                player.unplayed_cards[suit][0])):
+                    if len(
+                        player.dummys_unplayed_cards[suit]
+                    ) == 1 and player.is_winner_defender(
+                        player.unplayed_cards[suit][0]
+                    ):
                         return log(inspect.stack(), Suit(suit))
         return None
 
@@ -130,23 +132,28 @@ class FirstSeatDefender(FirstSeat):
         for suit in SUITS:
             if suit not in deprecated_suits:
                 dummy_short_trumps = dummy_is_short_trump_hand(player)
-                if ((dummy_short_trumps and player.dummys_suit_cards[suit]) or
-                        not dummy_short_trumps):
+                if (
+                    dummy_short_trumps and player.dummys_suit_cards[suit]
+                ) or not dummy_short_trumps:
                     cards = player.unplayed_cards[suit]
                     if cards:
                         top_card = cards[0]
 
                         # Play next of touching
-                        if top_card.value < CARD_VALUES['A']:
-                            higher_rank = CARD_VALUES[top_card.value+1]
+                        if top_card.value < CARD_VALUES["A"]:
+                            higher_rank = CARD_VALUES[top_card.value + 1]
                             higher_card = Card(higher_rank, suit)
-                            if (top_card.is_honour
-                                    and higher_card in player.hand.cards):
+                            if (
+                                top_card.is_honour
+                                and higher_card in player.hand.cards
+                            ):
                                 return log(inspect.stack(), Suit(suit))
                         # Play top of touching
                         if len(cards) > 1:
-                            if (top_card.is_honour
-                                    and top_card.value == cards[1].value + 1):
+                            if (
+                                top_card.is_honour
+                                and top_card.value == cards[1].value + 1
+                            ):
                                 return log(inspect.stack(), Suit(suit))
         return None
 
@@ -154,13 +161,19 @@ class FirstSeatDefender(FirstSeat):
         player = self.player
         manager = global_vars.manager
         for suit in SUITS:
-            if (player.dummys_unplayed_cards[suit] or
-                    not player.dummys_unplayed_cards[player.trump_suit]):
-                if (manager.like_dislike(player.partner_seat, suit)
-                        and player.unplayed_cards[suit]):
+            if (
+                player.dummys_unplayed_cards[suit]
+                or not player.dummys_unplayed_cards[player.trump_suit]
+            ):
+                if (
+                    manager.like_dislike(player.partner_seat, suit)
+                    and player.unplayed_cards[suit]
+                ):
                     return log(inspect.stack(), Suit(suit))
-                if (manager.like_dislike(player.seat, suit)
-                        and player.unplayed_cards[suit]):
+                if (
+                    manager.like_dislike(player.seat, suit)
+                    and player.unplayed_cards[suit]
+                ):
                     return log(inspect.stack(), Suit(suit))
         return None
 
@@ -169,10 +182,11 @@ class FirstSeatDefender(FirstSeat):
         if player.trump_suit:
             for suit in SUITS:
                 unplayed_cards = player.unplayed_cards[suit]
-                if (len(player.total_unplayed_cards[suit]) == 1 and
-                        player.total_unplayed_cards[suit][0] in unplayed_cards
-                        and not player.dummys_suit_cards[
-                            player.trump_suit.name]):
+                if (
+                    len(player.total_unplayed_cards[suit]) == 1
+                    and player.total_unplayed_cards[suit][0] in unplayed_cards
+                    and not player.dummys_suit_cards[player.trump_suit.name]
+                ):
                     return log(inspect.stack(), Suit(suit))
         return None
 
@@ -180,38 +194,38 @@ class FirstSeatDefender(FirstSeat):
         score_reasons = {}
 
         # Deprecate voids
-        score_reasons['void'] = self._deprecate_suits()
+        score_reasons["void"] = self._deprecate_suits()
 
         # Trumps
-        score_reasons['trumps'] = self._trumps()
+        score_reasons["trumps"] = self._trumps()
 
         # Return partner's suit
-        score_reasons['partner'] = self._partners_suit()
+        score_reasons["partner"] = self._partners_suit()
 
         # Lead from sequence
-        score_reasons['sequences'] = self._sequences()
+        score_reasons["sequences"] = self._sequences()
 
         # Lead to partner's void
-        score_reasons['sequences'] = self._partners_voids()
+        score_reasons["sequences"] = self._partners_voids()
 
         # Lead through tenaces not to tenaces
-        score_reasons['tenaces'] = self._tenace_check()
+        score_reasons["tenaces"] = self._tenace_check()
 
         # Lead through or to strength
-        score_reasons['weakness'] = self._lead_through_strength()
+        score_reasons["weakness"] = self._lead_through_strength()
 
         # Avoid frozen suits
-        score_reasons['frozen'] = self._frozen_suits()
+        score_reasons["frozen"] = self._frozen_suits()
 
         # Long suits
-        score_reasons['long'] = self._long_suits()
+        score_reasons["long"] = self._long_suits()
 
         # Short suits
-        score_reasons['short'] = self._short_suits()
+        score_reasons["short"] = self._short_suits()
 
         # Ruff and discard
         if self.player.trump_suit:
-            score_reasons['ruff'] = self._ruff_and_discard()
+            score_reasons["ruff"] = self._ruff_and_discard()
         return score_reasons
 
     def _play_through_strength(self) -> Suit:
@@ -222,8 +236,10 @@ class FirstSeatDefender(FirstSeat):
                     if player.dummys_unplayed_cards[suit]:
                         dummys_top_card = player.dummys_unplayed_cards[suit][0]
                         value = player.total_unplayed_cards[suit][0].value
-                        if (dummys_top_card.is_honour and
-                                dummys_top_card.value < value):
+                        if (
+                            dummys_top_card.is_honour
+                            and dummys_top_card.value < value
+                        ):
                             return log(inspect.stack(), Suit(suit))
         return None
 
@@ -237,13 +253,13 @@ class FirstSeatDefender(FirstSeat):
         partners_voids = player.voids[partners_seat]
         if not partners_voids[player.trump_suit.name]:
             for suit in SUITS:
-                if (player.voids[partners_seat][suit] and
-                        player.unplayed_cards[suit]):
+                if (
+                    player.voids[partners_seat][suit]
+                    and player.unplayed_cards[suit]
+                ):
                     manager.set_suit_to_develop(player.seat, Suit(suit))
                     manager.set_suit_strategy(
-                        player.seat,
-                        suit,
-                        'ruff_in_void'
+                        player.seat, suit, "ruff_in_void"
                     )
                     return log(inspect.stack(), Suit(suit))
         return None
@@ -289,8 +305,10 @@ class FirstSeatDefender(FirstSeat):
         player = self.player
         if len(player.board.tricks) == 2 and player.dummy_on_right:
             partners_lead = player.board.tricks[0].cards[0]
-            if (partners_lead.value >= CARD_VALUES['T'] or
-                    partners_lead.value < CARD_VALUES['6']):
+            if (
+                partners_lead.value >= CARD_VALUES["T"]
+                or partners_lead.value < CARD_VALUES["6"]
+            ):
                 if player.unplayed_cards[partners_lead.suit.name]:
                     return log(inspect.stack(), partners_lead.suit)
         return None
@@ -317,9 +335,11 @@ class FirstSeatDefender(FirstSeat):
         manager = global_vars.manager
         my_hand = player.hand
         longest_suit = my_hand.longest_suit
-        if (my_hand.cards_by_suit[longest_suit.name][0].is_honour and
-                player.get_entries_in_other_suits(my_hand, longest_suit) and
-                player.unplayed_cards[longest_suit.name]):
+        if (
+            my_hand.cards_by_suit[longest_suit.name][0].is_honour
+            and player.get_entries_in_other_suits(my_hand, longest_suit)
+            and player.unplayed_cards[longest_suit.name]
+        ):
             manager.set_suit_to_develop(player.seat, longest_suit)
             return log(inspect.stack(), longest_suit)
         return None
@@ -331,8 +351,8 @@ class FirstSeatDefender(FirstSeat):
                 cards = player.unplayed_cards[suit]
                 if cards:
                     if player.is_winner_defender(
-                            player.unplayed_cards[suit][0]
-                            ):
+                        player.unplayed_cards[suit][0]
+                    ):
                         return log(inspect.stack(), Suit(suit))
         return None
 
@@ -340,8 +360,10 @@ class FirstSeatDefender(FirstSeat):
         player = self.player
         manager = global_vars.manager
         for suit in SUITS:
-            if (manager.like_dislike(player.partner_seat, suit) and
-                    player.unplayed_cards[suit]):
+            if (
+                manager.like_dislike(player.partner_seat, suit)
+                and player.unplayed_cards[suit]
+            ):
                 return log(inspect.stack(), Suit(suit))
         return None
 
@@ -354,12 +376,18 @@ class FirstSeatDefender(FirstSeat):
         suit_to_develop = manager.suit_to_develop(player.seat)
         if suit_to_develop:
             suit_cards = player.unplayed_cards[suit_to_develop]
-            if (suit_cards and
-                    len(player.total_unplayed_cards[suit_to_develop]) > 1):
-                if manager.suit_strategy(
-                        player.seat)[suit_to_develop.name] == 'ruff_in_void':
-                    if suit_cards[0].value > player.total_unplayed_cards[
-                            suit_to_develop][1].value:
+            if (
+                suit_cards
+                and len(player.total_unplayed_cards[suit_to_develop]) > 1
+            ):
+                if (
+                    manager.suit_strategy(player.seat)[suit_to_develop.name]
+                    == "ruff_in_void"
+                ):
+                    if (
+                        suit_cards[0].value
+                        > player.total_unplayed_cards[suit_to_develop][1].value
+                    ):
                         return log(inspect.stack(), suit_cards[0])
                     else:
                         return log(inspect.stack(), suit_cards[-1])
@@ -374,7 +402,7 @@ class FirstSeatDefender(FirstSeat):
 
         # Top of touching honours
         for index, card in enumerate(cards[:-1]):
-            if card.is_honour and card.value == cards[index+1].value + 1:
+            if card.is_honour and card.value == cards[index + 1].value + 1:
                 return log(inspect.stack(), card)
 
         # Top of doubleton
@@ -428,7 +456,7 @@ class FirstSeatDefender(FirstSeat):
                 suit_scores[suit] -= self.VOID_SCORE
             if player.trump_suit:
                 dummy_short_trumps = dummy_is_short_trump_hand(player)
-                if (dummy_short_trumps and not player.dummys_suit_cards[suit]):
+                if dummy_short_trumps and not player.dummys_suit_cards[suit]:
                     suit_scores[suit] -= self.RUFF_AND_DISCARD_SCORE
         return [(suit_name, score) for suit_name, score in suit_scores.items()]
 
@@ -453,7 +481,7 @@ class FirstSeatDefender(FirstSeat):
             return False
         for index in range(missing_cards):
             if not player.is_winner_defender(
-                    player.unplayed_cards[suit][index]
-                    ):
+                player.unplayed_cards[suit][index]
+            ):
                 all_winners = False
         return all_winners

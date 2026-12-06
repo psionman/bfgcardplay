@@ -1,19 +1,20 @@
 """Common functionality for cardplay."""
 
-from bridgeobjects import Suit, Card, SEATS, SUITS, CARD_VALUES, RANKS
 from bfgbidding import Hand
 from bfgdealer import Trick
+from bridgeobjects import CARD_VALUES, RANKS, SEATS, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
-from .data_classes import Cards, CardArray
-from .data_classes import SuitCards
+
+from .data_classes import CardArray, Cards, SuitCards
 from .utilities import get_list_of_best_scores, get_suit_strength
 
 global_vars.initialize()
 
 
-class Player():
+class Player:
     """Object to represent the player: their hand and memory."""
+
     def __init__(self, board):
         self.board = board
         if not self.board.tricks:
@@ -30,8 +31,9 @@ class Player():
         self.dummy = SEATS[self.dummy_index]
         self.is_dummy = self.seat == self.dummy
         self.is_defender = not (self.is_declarer or self.is_dummy)
-        (self.right_hand_seat,
-         self.left_hand_seat) = self._get_opponents_seats()
+        (self.right_hand_seat, self.left_hand_seat) = (
+            self._get_opponents_seats()
+        )
         self.short_suit_seat = None
 
         # Hands suits and cards
@@ -52,7 +54,7 @@ class Player():
 
         our_cards = Cards(
             board.hands[self.seat].cards + board.hands[self.partner_seat].cards
-            )
+        )
         my_unplayed_cards = board.hands[self.seat].unplayed_cards
         partners_unplayed_cards = board.hands[self.partner_seat].unplayed_cards
         our_unplayed_cards = Cards(my_unplayed_cards + partners_unplayed_cards)
@@ -60,12 +62,14 @@ class Player():
         self.our_unplayed_cards: dict[str, list[Card]] = {}
         self.our_unplayed_cards = our_unplayed_cards.by_suit
 
-        (self.opponents_cards,
-         self.opponents_unplayed_cards) = self._get_opponents_cards()
+        (self.opponents_cards, self.opponents_unplayed_cards) = (
+            self._get_opponents_cards()
+        )
 
         self.seats_unplayed_cards = {
             seat: Cards(self.board.hands[seat].unplayed_cards).by_suit
-            for seat in SEATS}
+            for seat in SEATS
+        }
         self.highest_card = {seat: {} for seat in SEATS}
 
         # Trumps
@@ -73,8 +77,9 @@ class Player():
 
         # Partners
         self.partners_hand = self._get_partners_hand()
-        (self.partners_suit_cards,
-         self.partners_unplayed_cards) = self._get_partners_suit_cards()
+        (self.partners_suit_cards, self.partners_unplayed_cards) = (
+            self._get_partners_suit_cards()
+        )
         self.total_unplayed_cards = self._total_unplayed_cards()
 
         # Declarer and Dummy
@@ -98,8 +103,9 @@ class Player():
         # Information
         self.trick_number = len(board.tricks)
         self.declarers_target = self.board.contract.target_tricks
-        (self.declarers_tricks,
-         self.defenders_tricks) = self._get_trick_count()
+        (self.declarers_tricks, self.defenders_tricks) = (
+            self._get_trick_count()
+        )
         self.suit_rounds = self._get_suit_rounds()
         self.voids = self._get_voids()
         self.controls = self._get_controls()
@@ -173,8 +179,8 @@ class Player():
         for card in cards[:-2]:
             if card.is_honour:
                 value = card.value
-                missing_card = Card(CARD_VALUES[value-1], suit)
-                next_card = Card(CARD_VALUES[value-2], suit)
+                missing_card = Card(CARD_VALUES[value - 1], suit)
+                next_card = Card(CARD_VALUES[value - 2], suit)
                 if missing_card in opponents_cards and next_card in cards:
                     return next_card
         return None
@@ -230,25 +236,28 @@ class Player():
 
     def _get_opponents_cards(self):
         """Return opponent's cards."""
-        opponents_seats = (SEATS[(self.seat_index + 1) % 4],
-                           SEATS[(self.seat_index + 3) % 4])
+        opponents_seats = (
+            SEATS[(self.seat_index + 1) % 4],
+            SEATS[(self.seat_index + 3) % 4],
+        )
         opps_cards_0 = self.board.hands[opponents_seats[0]].cards
         opps_cards_1 = self.board.hands[opponents_seats[1]].cards
         opponents_cards = Cards(opps_cards_0 + opps_cards_1)
         unplayed_cards_0 = self.board.hands[opponents_seats[0]].unplayed_cards
         unplayed_cards_1 = self.board.hands[opponents_seats[1]].unplayed_cards
-        opponents_unplayed_cards = Cards(unplayed_cards_0 +
-                                         unplayed_cards_1)
+        opponents_unplayed_cards = Cards(unplayed_cards_0 + unplayed_cards_1)
         return (opponents_cards.by_suit, opponents_unplayed_cards.by_suit)
 
     def _get_short_hand(self):
         """Return the short hand in a suit contract."""
         if not self.trump_suit:
             return None
-        declarers_trumps = self.get_unplayed_cards_by_suit(self.trump_suit,
-                                                           self.declarer)
-        dummys_trumps = self.get_unplayed_cards_by_suit(self.trump_suit,
-                                                        self.dummy)
+        declarers_trumps = self.get_unplayed_cards_by_suit(
+            self.trump_suit, self.declarer
+        )
+        dummys_trumps = self.get_unplayed_cards_by_suit(
+            self.trump_suit, self.dummy
+        )
         declarer_longer_trumps = len(declarers_trumps) > len(dummys_trumps)
         if declarer_longer_trumps:
             return self.board.hands[self.dummy]
@@ -267,8 +276,9 @@ class Player():
         opponents unplayed cards in a suit."""
         hand = self.board.hands[seat]
         cards = hand.cards_by_suit[suit.name]
-        unplayed_cards = [card for card in cards
-                          if card in hand.unplayed_cards]
+        unplayed_cards = [
+            card for card in cards if card in hand.unplayed_cards
+        ]
         return unplayed_cards
 
     def _total_unplayed_cards(self) -> dict[str, list[Card]]:
@@ -292,8 +302,9 @@ class Player():
         else:
             return self.partner_seat
 
-    def holds_all_winners_in_suit(self, suit: Suit,
-                                  trick: Trick = None) -> bool:
+    def holds_all_winners_in_suit(
+        self, suit: Suit, trick: Trick = None
+    ) -> bool:
         """Return True if the partnership holds all the winners in a suit."""
         unplayed_cards = self.opponents_unplayed_cards[suit.name]
         opponents_unplayed_cards = [card for card in unplayed_cards]
@@ -323,15 +334,19 @@ class Player():
         """Return True if the hand contains the adjacent card."""
         cards = self.dummys_suit_cards[card.suit.name]
         for other_card in cards:
-            if (other_card.value == card.value + 1 or
-                    other_card.value == card.value - 1):
+            if (
+                other_card.value == card.value + 1
+                or other_card.value == card.value - 1
+            ):
                 return True
         return False
 
     def partnership_long_suits(self, ignore_trumps=True):
         """Return a list of the longest partnership suits."""
-        suits = {suit_name: len(self.our_unplayed_cards[suit_name])
-                 for suit_name in SUITS}
+        suits = {
+            suit_name: len(self.our_unplayed_cards[suit_name])
+            for suit_name in SUITS
+        }
         if self.trump_suit:
             if ignore_trumps:
                 suits.pop(self.trump_suit.name)
@@ -340,8 +355,10 @@ class Player():
 
     def can_lead_toward_tenace(self, long_suit: str) -> bool:
         """Return True if we can lead to higher honour in partner's hand."""
-        if (self.partners_unplayed_cards[long_suit] and
-                self.suit_cards[long_suit]):
+        if (
+            self.partners_unplayed_cards[long_suit]
+            and self.suit_cards[long_suit]
+        ):
             partners_best_card = self.partners_unplayed_cards[long_suit][0]
             my_best_card = self.unplayed_cards[long_suit][0]
             if partners_best_card.is_honour:
@@ -396,7 +413,7 @@ class Player():
 
     def _get_trick_count(self) -> int:
         """Return the number of tricks won by declarer."""
-        if self.declarer in 'NS':
+        if self.declarer in "NS":
             return (self.board.NS_tricks, self.board.EW_tricks)
         return (self.board.EW_tricks, self.board.NS_tricks)
 
@@ -422,8 +439,9 @@ class Player():
                 return False
         return True
 
-    def _is_master(self, card: Card,
-                   other_masters: dict[str, list[Card]]) -> bool:
+    def _is_master(
+        self, card: Card, other_masters: dict[str, list[Card]]
+    ) -> bool:
         """Return True if card is a master."""
         unplayed_cards = self.total_unplayed_cards[card.suit]
         for master_card in other_masters[card.suit.name]:
@@ -439,7 +457,7 @@ class Player():
         suit = card.suit.name
         opponents_unplayed_cards = [
             card for card in self.opponents_unplayed_cards[suit]
-            ]
+        ]
         if trick:
             if trick.leader in (self.seat, self.partner_seat):
                 if len(trick.cards) > 1:
@@ -450,18 +468,24 @@ class Player():
                         opponents_unplayed_cards = []
 
         if not opponents_unplayed_cards:
-            if (trick and len(trick.cards) > 1
-                    and card.value < trick.cards[1].value):
+            if (
+                trick
+                and len(trick.cards) > 1
+                and card.value < trick.cards[1].value
+            ):
                 return False
             return True
 
-        if card.value > sorted(opponents_unplayed_cards,
-                               reverse=True)[0].value:
+        if (
+            card.value
+            > sorted(opponents_unplayed_cards, reverse=True)[0].value
+        ):
             return True
         return False
 
-    def is_winner_defender(self, trick_card: Card,
-                           trick: Trick = None) -> bool:
+    def is_winner_defender(
+        self, trick_card: Card, trick: Trick = None
+    ) -> bool:
         """Return True if the card is a winner for defender."""
         card_value = trick_card.value
         if trick:
@@ -482,8 +506,9 @@ class Player():
             suit = trick_card.suit
 
         # Get all unplayed cards in the suit
-        unplayed_cards = [card
-                          for card in self.total_unplayed_cards[suit.name]]
+        unplayed_cards = [
+            card for card in self.total_unplayed_cards[suit.name]
+        ]
 
         # Remove dummy's card if it's already played
         if self.dummy_on_right and trick:
@@ -513,7 +538,7 @@ class Player():
         """Return a list of missing honours in the suit."""
         our_cards = self.our_unplayed_cards[suit]
         missing_honours = []
-        for index, rank in enumerate('AKQJT'):
+        for index, rank in enumerate("AKQJT"):
             card = Card(rank, suit.name)
             if card in self.total_unplayed_cards[suit]:
                 if card not in our_cards:
@@ -558,8 +583,8 @@ class Player():
             return (None, None)
 
         for threat in threats[suit]:
-            if threat.rank != 'A':
-                for value in range(threat.value+1, 14):
+            if threat.rank != "A":
+                for value in range(threat.value + 1, 14):
                     card = Card(CARD_VALUES[value], suit)
                     if card in cards:
                         higher_card = card
@@ -581,7 +606,7 @@ class Player():
         """Return the top of touching honours if
         there is one or None otherwise."""
         for index, card in enumerate(cards[:-1]):
-            if card.is_honour and card.value == cards[index+1].value + 1:
+            if card.is_honour and card.value == cards[index + 1].value + 1:
                 return card
         return None
 
@@ -590,7 +615,7 @@ class Player():
         there is one or None otherwise."""
         cards = Cards(hand.unplayed_cards).by_suit[suit]
         for index, card in enumerate(cards[:-1]):
-            if card.is_honour and card.value == cards[index+1].value + 1:
+            if card.is_honour and card.value == cards[index + 1].value + 1:
                 return card
         return None
 
@@ -638,14 +663,19 @@ class Player():
         top_card_check = True
         bottom_card_check = True
         for card in cards:
-            if (top_card_check and card != top_card and
-                    card not in our_cards and
-                    card in self.total_unplayed_cards[suit]):
+            if (
+                top_card_check
+                and card != top_card
+                and card not in our_cards
+                and card in self.total_unplayed_cards[suit]
+            ):
                 return False
             if bottom_card_check and not top_card_check:
-                if (card != bottom_card and
-                        card not in our_cards and
-                        card in self.total_unplayed_cards[suit]):
+                if (
+                    card != bottom_card
+                    and card not in our_cards
+                    and card in self.total_unplayed_cards[suit]
+                ):
                     missing_masters += 1
             if card == top_card:
                 top_card_check = False
@@ -815,7 +845,7 @@ class Player():
             dummy_suit_cards = [card for card in dummys_cards[suit]]
             our_cards = CardArray.sort_cards(
                 declarer_suit_cards + dummy_suit_cards
-                )
+            )
             our_length = max(len(declarer_suit_cards), len(dummy_suit_cards))
             for card in our_cards[:our_length]:
                 if self.is_winner_declarer(card, self.board.tricks[-1]):
@@ -854,9 +884,9 @@ class Player():
         }
         return self._current_trick_calculation(opponents_length)
 
-    def _current_trick_calculation(self,
-                                   opponents_length: dict[int, int]
-                                   ) -> tuple[dict[str, list[Card]]]:
+    def _current_trick_calculation(
+        self, opponents_length: dict[int, int]
+    ) -> tuple[dict[str, list[Card]]]:
         """Return a dict of winners by suit based on unplayed cards."""
         probable_tricks = []
         declarers_cards = self.unplayed_cards
@@ -865,29 +895,29 @@ class Player():
         for suit in SUITS:
             declarer_suit_cards = [card for card in declarers_cards[suit]]
             dummy_suit_cards = [card for card in dummys_cards[suit]]
-            opponents_holding = (len(self.total_unplayed_cards[suit])
-                                 - len(declarer_suit_cards)
-                                 - len(dummy_suit_cards))
+            opponents_holding = (
+                len(self.total_unplayed_cards[suit])
+                - len(declarer_suit_cards)
+                - len(dummy_suit_cards)
+            )
 
             if opponents_holding in opponents_length:
                 # Honours
-                honours = SuitCards(suit).cards('A', 'T')
+                honours = SuitCards(suit).cards("A", "T")
                 opponents_honours = 0
                 for index, card in enumerate(honours):
                     if index < opponents_length[opponents_holding]:
                         if card in opponents_cards[suit]:
                             opponents_honours += 1
                 opponents_count = min(
-                    opponents_length[opponents_holding],
-                    opponents_honours
-                    )
+                    opponents_length[opponents_holding], opponents_honours
+                )
                 opponents_count = opponents_length[opponents_holding]
 
                 # Length
                 our_length = max(
-                    len(declarer_suit_cards),
-                    len(dummy_suit_cards)
-                    )
+                    len(declarer_suit_cards), len(dummy_suit_cards)
+                )
                 if len(declarer_suit_cards) > len(dummy_suit_cards):
                     our_long_hand = declarer_suit_cards
                 else:
@@ -904,11 +934,14 @@ class Player():
     def _get_possible_promotions(self):
         """Return a dict of possible promotions
         by suit based on unplayed cards."""
+
         def check_card(self, hand, card, buffer):
             """Return True if the card is a candidate for promotion."""
-            if (card in hand and
-                    len(hand) >= buffer and
-                    card not in self.sure_tricks.cards):
+            if (
+                card in hand
+                and len(hand) >= buffer
+                and card not in self.sure_tricks.cards
+            ):
                 return True
             return False
 
@@ -917,10 +950,10 @@ class Player():
         dummys_cards = self.partners_unplayed_cards
         for suit in SUITS:
             if suit not in self.probable_tricks.suits:
-                honours = SuitCards(suit).cards('K', 'T')
+                honours = SuitCards(suit).cards("K", "T")
                 for hand in [declarers_cards[suit], dummys_cards[suit]]:
                     for index, card in enumerate(honours):
-                        if check_card(self, hand, card, 2+index):
+                        if check_card(self, hand, card, 2 + index):
                             possible_promotions.append(card)
         return possible_promotions
 
@@ -933,11 +966,15 @@ class Player():
             my_cards = self.unplayed_cards[suit]
             partners_cards = self.partners_unplayed_cards[suit]
             if my_cards and partners_cards:
-                if (self.is_winner_declarer(my_cards[0]) and
-                        my_cards[0].value > partners_cards[-1].value):
+                if (
+                    self.is_winner_declarer(my_cards[0])
+                    and my_cards[0].value > partners_cards[-1].value
+                ):
                     my_entries[suit] = my_cards[0]
-                if (self.is_winner_declarer(partners_cards[0]) and
-                        partners_cards[0].value > my_cards[-1].value):
+                if (
+                    self.is_winner_declarer(partners_cards[0])
+                    and partners_cards[0].value > my_cards[-1].value
+                ):
                     partners_entries[suit] = partners_cards[0]
         return (my_entries, partners_entries)
 

@@ -2,32 +2,33 @@
 
 from dataclasses import dataclass
 
-from bridgeobjects import Hand, Card, Suit, SUITS, RANKS
-from .data_classes import SuitCards, CardArray
+from bridgeobjects import RANKS, SUITS, Card, Hand, Suit
+
+from .data_classes import CardArray, SuitCards
 
 SPLIT_PROBABILITIES = {
-    '3-3': 35.5,
-    '4-2': 48.3,
-    '5-1': 14.5,
-    '6-0': 1.5,
-    '3-2': 67.8,
-    '4-1': 28.3,
-    '5-0': 3.9,
-    '3-1': 49.7,
-    '2-2': 40.7,
-    '4-0': 9.5,
-    '2-1': 78,
-    '3-0': 22,
-    '1-1': 52,
-    '2-0': 48,
+    "3-3": 35.5,
+    "4-2": 48.3,
+    "5-1": 14.5,
+    "6-0": 1.5,
+    "3-2": 67.8,
+    "4-1": 28.3,
+    "5-0": 3.9,
+    "3-1": 49.7,
+    "2-2": 40.7,
+    "4-0": 9.5,
+    "2-1": 78,
+    "3-0": 22,
+    "1-1": 52,
+    "2-0": 48,
 }
 
 SPLITS = {
-    6: ['3-3', '4-2', '5-1', '6-0'],
-    5: ['3-2', '4-1', '5-0'],
-    4: ['3-1', '2-2', '4-0'],
-    3: ['2-1', '3-0'],
-    2: ['1-1', '2-0'],
+    6: ["3-3", "4-2", "5-1", "6-0"],
+    5: ["3-2", "4-1", "5-0"],
+    4: ["3-1", "2-2", "4-0"],
+    3: ["2-1", "3-0"],
+    2: ["1-1", "2-0"],
 }
 
 
@@ -38,8 +39,9 @@ class SplitWinners:
     cards: str
 
 
-class Dashboard():
+class Dashboard:
     "Statistics for a player."
+
     def __init__(self, player) -> None:
         self.suits = {suit: {} for suit in SUITS}
         self.player = player
@@ -65,12 +67,12 @@ class Dashboard():
         self.partners_entries = partners_entries
 
     def __repr__(self):
-        print(f'{"threats":<10}{self.threats}')
-        print(f'{"winners":<10}{self.winners}')
-        print(f'{"suit_lens":<10}{self.suit_lengths}')
+        print(f"{'threats':<10}{self.threats}")
+        print(f"{'winners':<10}{self.winners}")
+        print(f"{'suit_lens':<10}{self.suit_lengths}")
         # print(f'{"threats":<10}{self.extra_winners_length}')
         # print(f'{"threats":<10}{self.extra_winners_strength}')
-        return ''
+        return ""
 
     def _get_current_sure_tricks(self) -> list[Card]:
         """Return a list of certain winners based on unplayed cards."""
@@ -122,9 +124,8 @@ class Dashboard():
         return self._current_trick_calculation(opponents_length)
 
     def _current_trick_calculation(
-            self,
-            opponents_length: dict[int, int]
-            ) -> tuple[dict[str, list[Card]]]:
+        self, opponents_length: dict[int, int]
+    ) -> tuple[dict[str, list[Card]]]:
         """Return a dict of winners by suit based on unplayed cards."""
         player = self.player
         probable_tricks = []
@@ -134,28 +135,29 @@ class Dashboard():
         for suit in SUITS:
             declarer_suit_cards = [card for card in declarers_cards[suit]]
             dummy_suit_cards = [card for card in dummys_cards[suit]]
-            opponents_holding = (len(player.total_unplayed_cards[suit])
-                                 - len(declarer_suit_cards)
-                                 - len(dummy_suit_cards))
+            opponents_holding = (
+                len(player.total_unplayed_cards[suit])
+                - len(declarer_suit_cards)
+                - len(dummy_suit_cards)
+            )
 
             if opponents_holding in opponents_length:
                 # Honours
-                honours = SuitCards(suit).cards('A', 'T')
+                honours = SuitCards(suit).cards("A", "T")
                 opponents_honours = 0
                 for index, card in enumerate(honours):
                     if index < opponents_length[opponents_holding]:
                         if card in opponents_cards[suit]:
                             opponents_honours += 1
                 opponents_count = min(
-                    opponents_length[opponents_holding],
-                    opponents_honours)
+                    opponents_length[opponents_holding], opponents_honours
+                )
                 opponents_count = opponents_length[opponents_holding]
 
                 # Length
                 our_length = max(
-                    len(declarer_suit_cards),
-                    len(dummy_suit_cards)
-                    )
+                    len(declarer_suit_cards), len(dummy_suit_cards)
+                )
                 if len(declarer_suit_cards) > len(dummy_suit_cards):
                     our_long_hand = declarer_suit_cards
                 else:
@@ -172,10 +174,14 @@ class Dashboard():
     def _get_possible_promotions(self):
         """Return a dict of possible promotions
         by suit based on unplayed cards."""
+
         def check_card(self, hand, card, buffer):
             """Return True if the card is a candidate for promotion."""
-            if (card in hand and len(hand) >= buffer and
-                    card not in self.sure_tricks.cards):
+            if (
+                card in hand
+                and len(hand) >= buffer
+                and card not in self.sure_tricks.cards
+            ):
                 return True
             return False
 
@@ -185,10 +191,10 @@ class Dashboard():
         dummys_cards = player.partners_unplayed_cards
         for suit in SUITS:
             if suit not in self.probable_tricks.suits:
-                honours = SuitCards(suit).cards('K', 'T')
+                honours = SuitCards(suit).cards("K", "T")
                 for hand in [declarers_cards[suit], dummys_cards[suit]]:
                     for index, card in enumerate(honours):
-                        if check_card(self, hand, card, 2+index):
+                        if check_card(self, hand, card, 2 + index):
                             possible_promotions.append(card)
         return possible_promotions
 
@@ -199,14 +205,18 @@ class Dashboard():
         my_entries = {suit: [] for suit in SUITS}
         partners_entries = {suit: [] for suit in SUITS}
         for suit in SUITS:
-            my_cards = player. unplayed_cards[suit]
+            my_cards = player.unplayed_cards[suit]
             partners_cards = player.partners_unplayed_cards[suit]
             if my_cards and partners_cards:
-                if (player.is_winner_declarer(my_cards[0]) and
-                        my_cards[0].value > partners_cards[-1].value):
+                if (
+                    player.is_winner_declarer(my_cards[0])
+                    and my_cards[0].value > partners_cards[-1].value
+                ):
                     my_entries[suit] = my_cards[0]
-                if (player.is_winner_declarer(partners_cards[0]) and
-                        partners_cards[0].value > my_cards[-1].value):
+                if (
+                    player.is_winner_declarer(partners_cards[0])
+                    and partners_cards[0].value > my_cards[-1].value
+                ):
                     partners_entries[suit] = partners_cards[0]
         return (my_entries, partners_entries)
 
@@ -352,13 +362,12 @@ class Dashboard():
         our_cards = player.our_unplayed_cards
         our_length = self._get_our_length(player, suit)
         opponents_cards = player.opponents_unplayed_cards
-        split_winners = SplitWinners(split, SPLIT_PROBABILITIES[split], '')
-        opps_suit_cards = opponents_cards[suit][:int(split[0])]
+        split_winners = SplitWinners(split, SPLIT_PROBABILITIES[split], "")
+        opps_suit_cards = opponents_cards[suit][: int(split[0])]
         for index, card in enumerate(our_cards[suit]):
-            split_winners.cards += self._split_winner(index,
-                                                      card, opps_suit_cards,
-                                                      split_winners.cards,
-                                                      our_length)
+            split_winners.cards += self._split_winner(
+                index, card, opps_suit_cards, split_winners.cards, our_length
+            )
         return split_winners
 
     @staticmethod
@@ -370,7 +379,7 @@ class Dashboard():
                         return card.rank
         elif index < our_length:
             return card.rank
-        return ''
+        return ""
 
     @staticmethod
     def _get_our_length(player: object, suit: str) -> int:
@@ -420,7 +429,7 @@ class Dashboard():
         extra_winners = {suit: [] for suit in SUITS}
         our_cards = player.our_unplayed_cards
         opponents_cards = player.opponents_unplayed_cards
-        honours = 'AKQJT'
+        honours = "AKQJT"
         for suit in SUITS:
             our_length = self._get_our_length(player, suit)
             for honour in honours:
@@ -428,12 +437,14 @@ class Dashboard():
                 test_card = Card(honour, suit)
                 if test_card in opponents_cards[suit]:
                     test_cards = []
-                    for rank in honours.replace(honour, ''):
+                    for rank in honours.replace(honour, ""):
                         test_cards.append(Card(rank, suit))
                     for index, card in enumerate(test_cards):
                         if card in cards and our_length >= index + 2:
-                            if (card not in extra_winners[suit] and
-                                    card not in self.winners[suit]):
+                            if (
+                                card not in extra_winners[suit]
+                                and card not in self.winners[suit]
+                            ):
                                 extra_winners[suit].append(card)
         return extra_winners
 

@@ -1,15 +1,15 @@
-""" Third seat card play."""
+"""Third seat card play."""
 
-from bridgeobjects import Card, Denomination
 from bfgdealer import Trick
+from bridgeobjects import Card
 
 from .player import Player
-from .utilities import trick_card_values, get_seat
+from .utilities import get_seat, trick_card_values
 
 PLAYER_INDEX = 2
 
 
-class ThirdSeat():
+class ThirdSeat:
     def __init__(self, player: Player):
         self.player = player
         self.trick = player.board.tricks[-1]
@@ -22,7 +22,7 @@ class ThirdSeat():
         if card.value != 13:
             return False
 
-        king = Card(f'K{card.suit.name}')
+        king = Card(f"K{card.suit.name}")
         # print(player.card_has_been_played(king), trick.cards[1] == king)
         if self.player.card_has_been_played(king) or trick.cards[1] == king:
             return False

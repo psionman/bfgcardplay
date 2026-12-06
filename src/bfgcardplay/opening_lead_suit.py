@@ -1,18 +1,24 @@
-""" Opening leads for Card Player class."""
-
-import random
+"""Opening leads for Card Player class."""
 
 import inspect
-from bridgeobjects import (SUITS, Spades, Hearts, Diamonds, Clubs, SEATS,
-                           Denomination, Call)
+import random
+
+from bridgeobjects import (
+    SEATS,
+    SUITS,
+    Call,
+    Clubs,
+    Denomination,
+    Diamonds,
+    Hearts,
+    Spades,
+)
 
 import bfgcardplay.global_variables as global_vars
+from bfgcardplay.card_player_components import Card, SelectedSuit
 from bfgcardplay.logger import log
-from bfgcardplay.card_player_components import SelectedSuit, Card
 
-
-MODULE_COLOUR = 'cyan'
-NO_TRUMP_SUIT = 'No trump suit defined for suit contract.'
+NO_TRUMP_SUIT = "No trump suit defined for suit contract."
 
 
 def opening_lead_suit(board):
@@ -20,8 +26,9 @@ def opening_lead_suit(board):
     return OpeningLeadSuit(board).suit
 
 
-class OpeningLeadSuit():
+class OpeningLeadSuit:
     """Generate a suit for the opening lead."""
+
     def __init__(self, board, *args, **kwargs):
         board.declarer = board.contract.declarer
         declarer_index = SEATS.index(board.declarer)
@@ -30,8 +37,13 @@ class OpeningLeadSuit():
         self.board = board
         self.contract = board.contract
         self.hand = board.hands[board.contract.leader]
-        (leaders_bids, partners_bids, declarers_bids,
-            dummys_bids, opponents_bids) = self._allocate_bids()
+        (
+            leaders_bids,
+            partners_bids,
+            declarers_bids,
+            dummys_bids,
+            opponents_bids,
+        ) = self._allocate_bids()
         self.leaders_bids = leaders_bids
         self.partners_bids = partners_bids
         self.declarers_bids = declarers_bids
@@ -47,8 +59,11 @@ class OpeningLeadSuit():
     def _allocate_bids(self):
         """Return partner's bids and opponent's bids."""
         board = self.board
-        (auction, dealer, leader) = (board.auction, board.dealer,
-                                     board.contract.leader)
+        (auction, dealer, leader) = (
+            board.auction,
+            board.dealer,
+            board.contract.leader,
+        )
         dealer_index = SEATS.index(dealer)
         leader_index = SEATS.index(leader)
         dummy_index = (leader_index + 1) % 4
@@ -63,27 +78,40 @@ class OpeningLeadSuit():
         for index, call in enumerate(auction.calls):
             miss_call = 99
             if self.contract.trump_suit:
-                if call == Call('4NT') or call == Call('5NT'):
+                if call == Call("4NT") or call == Call("5NT"):
                     miss_call = index + 2
 
             if call.is_value_call and not index == miss_call:
                 if (index + opponents_dealt) % 2:
                     opponents_bids.append(call)
-                if not call.is_pass and (
-                        dummy_index - dealer_index - index) % 4 == 0:
+                if (
+                    not call.is_pass
+                    and (dummy_index - dealer_index - index) % 4 == 0
+                ):
                     dummys_bids.append(call)
-                elif not call.is_pass and (
-                        declarer_index - dealer_index - index) % 4 == 0:
+                elif (
+                    not call.is_pass
+                    and (declarer_index - dealer_index - index) % 4 == 0
+                ):
                     declarers_bids.append(call)
 
-            if not call.is_pass and (
-                    partner_index - dealer_index - index) % 4 == 0:
+            if (
+                not call.is_pass
+                and (partner_index - dealer_index - index) % 4 == 0
+            ):
                 partners_bids.append(call)
-            elif not call.is_pass and (
-                    leader_index - dealer_index - index) % 4 == 0:
+            elif (
+                not call.is_pass
+                and (leader_index - dealer_index - index) % 4 == 0
+            ):
                 leaders_bids.append(call)
-        return (leaders_bids, partners_bids, declarers_bids, dummys_bids,
-                opponents_bids)
+        return (
+            leaders_bids,
+            partners_bids,
+            declarers_bids,
+            dummys_bids,
+            opponents_bids,
+        )
 
     def _opening_lead_suit(self):
         """Return the opening lead."""
@@ -117,9 +145,11 @@ class OpeningLeadSuit():
 
     def _opponents_suits(self):
         """Return a list of suits in opponents_bids."""
-        if (len(self.opponents_bids) > 1 and
-                self.opponents_bids[0].is_nt and
-                self.opponents_bids[1].denomination == Clubs()):
+        if (
+            len(self.opponents_bids) > 1
+            and self.opponents_bids[0].is_nt
+            and self.opponents_bids[1].denomination == Clubs()
+        ):
             stayman_suit = self._stayman_suits()
             if stayman_suit:
                 return stayman_suit
@@ -141,11 +171,15 @@ class OpeningLeadSuit():
 
         if len(self.opponents_bids) < 4:
             return None
-        if (self.opponents_bids[2].denomination == Hearts()
-                and self.opponents_bids[3].is_nt):
+        if (
+            self.opponents_bids[2].denomination == Hearts()
+            and self.opponents_bids[3].is_nt
+        ):
             return [Hearts(), Spades()]
-        if (self.opponents_bids[2].denomination == Spades()
-                and self.opponents_bids[3].is_nt):
+        if (
+            self.opponents_bids[2].denomination == Spades()
+            and self.opponents_bids[3].is_nt
+        ):
             return [Hearts(), Spades()]
         if self.opponents_bids[2].denomination == Spades():
             return [Spades()]
@@ -165,10 +199,12 @@ class OpeningLeadSuit():
         sequences = self.hand.honour_sequences()
         for suit in SUITS:
             if sequences[suit]:
-                return log(inspect.stack(), SelectedSuit(suit, '002'))
-            if (self.hand.suit_holding[suit] >= 3
-                    and self.hand.honours[suit] == 0):
-                return log(inspect.stack(), SelectedSuit(suit, '022'))
+                return log(inspect.stack(), SelectedSuit(suit, "002"))
+            if (
+                self.hand.suit_holding[suit] >= 3
+                and self.hand.honours[suit] == 0
+            ):
+                return log(inspect.stack(), SelectedSuit(suit, "022"))
         return self._select_suit_for_blind_nt_contract()
 
     def _select_suit_for_preempt_nt_contract(self):
@@ -182,33 +218,44 @@ class OpeningLeadSuit():
                 high_card_points = suit_high_card_points
                 best_suit = suit
         if best_suit:
-            return log(inspect.stack(), SelectedSuit(best_suit, '021'))
+            return log(inspect.stack(), SelectedSuit(best_suit, "021"))
         return log(
-            inspect.stack(), SelectedSuit(self.hand.longest_suit.name, '021'))
+            inspect.stack(), SelectedSuit(self.hand.longest_suit.name, "021")
+        )
 
     def _select_suit_for_informed_nt_contract(self):
         """Return the selected suit for an NT contract (not blind)."""
         manager = global_vars.manager
-        if (self.hand.shape[0] >= 5 and self._has_entries() and
-                self.hand.longest_suit not in self.opponents_suits):
-            return log(inspect.stack(),
-                       SelectedSuit(self.hand.longest_suit.name, '021'))
+        if (
+            self.hand.shape[0] >= 5
+            and self._has_entries()
+            and self.hand.longest_suit not in self.opponents_suits
+        ):
+            return log(
+                inspect.stack(),
+                SelectedSuit(self.hand.longest_suit.name, "021"),
+            )
 
         partners_suit = self._suit_bid_by_partner()
-        suit_cards = [card for card in self.hand.cards
-                      if card.suit == partners_suit]
+        suit_cards = [
+            card for card in self.hand.cards if card.suit == partners_suit
+        ]
         if partners_suit and suit_cards:
             return log(inspect.stack(), partners_suit)
 
         sequences = self.hand.honour_sequences()
         max_length = self._max_sequence_length(sequences)
         long_sequences = self._long_suit_sequences(sequences, max_length)
-        if ((self.hand.shape[0] >= 5 or max_length >= 4) and
-                self.hand.longest_suit in long_sequences and
-                self.hand.longest_suit not in self.opponents_suits):
+        if (
+            (self.hand.shape[0] >= 5 or max_length >= 4)
+            and self.hand.longest_suit in long_sequences
+            and self.hand.longest_suit not in self.opponents_suits
+        ):
             manager.working_suit[self.seat] = self.hand.longest_suit
-            return log(inspect.stack(),
-                       SelectedSuit(self.hand.longest_suit.name, '021'))
+            return log(
+                inspect.stack(),
+                SelectedSuit(self.hand.longest_suit.name, "021"),
+            )
 
         # Look for 4+ card unbid major
         four_card_major = self._biddable_major(4)
@@ -216,8 +263,10 @@ class OpeningLeadSuit():
             return log(inspect.stack(), four_card_major)
 
         # Biddable long suit
-        if (self.hand.shape[0] >= 5
-                and self.hand.longest_suit not in self.opponents_suits):
+        if (
+            self.hand.shape[0] >= 5
+            and self.hand.longest_suit not in self.opponents_suits
+        ):
             return log(inspect.stack(), self.hand.longest_suit)
 
         # Look for 4 card suit
@@ -240,64 +289,84 @@ class OpeningLeadSuit():
     def _biddable_major(self, suit_length):
         """Return longest biddable major based on suit length."""
         unbid_majors = []
-        if (self.hand.spades >= suit_length
-                and Spades() not in self.opponents_suits):
+        if (
+            self.hand.spades >= suit_length
+            and Spades() not in self.opponents_suits
+        ):
             unbid_majors.append(Spades())
-        if (self.hand.hearts >= suit_length
-                and Hearts() not in self.opponents_suits):
+        if (
+            self.hand.hearts >= suit_length
+            and Hearts() not in self.opponents_suits
+        ):
             unbid_majors.append(Hearts())
         if len(unbid_majors) > 1:
             if self.hand.spades > self.hand.hearts:
-                return SelectedSuit('S', '019')
+                return SelectedSuit("S", "019")
             if self.hand.hearts > self.hand.spades:
-                return SelectedSuit('H', '019')
+                return SelectedSuit("H", "019")
             # Select better suit
-            if (self.hand.honours['S'] > self.hand.honours['H']
-                    and self.hand.honours['S'] > 1):
-                return SelectedSuit('S', '019')
-            if (self.hand.honours['H'] > self.hand.honours['S']
-                    and self.hand.honours['H'] > 1):
-                return SelectedSuit('H', '019')
+            if (
+                self.hand.honours["S"] > self.hand.honours["H"]
+                and self.hand.honours["S"] > 1
+            ):
+                return SelectedSuit("S", "019")
+            if (
+                self.hand.honours["H"] > self.hand.honours["S"]
+                and self.hand.honours["H"] > 1
+            ):
+                return SelectedSuit("H", "019")
         if unbid_majors:
             suit_name = unbid_majors[0].name
             if self.hand.honours[suit_name] != 1:
-                return SelectedSuit(suit_name, '019')
+                return SelectedSuit(suit_name, "019")
         return None
 
     def _biddable_suit(self, suit_length):
         """Return longest biddable suit based on suit length."""
         unbid_suits = []
-        if (self.hand.spades == suit_length
-                and Spades() not in self.opponents_suits):
+        if (
+            self.hand.spades == suit_length
+            and Spades() not in self.opponents_suits
+        ):
             unbid_suits.append(Spades())
-        if (self.hand.hearts == suit_length
-                and Hearts() not in self.opponents_suits):
+        if (
+            self.hand.hearts == suit_length
+            and Hearts() not in self.opponents_suits
+        ):
             unbid_suits.append(Hearts())
-        if (self.hand.diamonds == suit_length
-                and Diamonds() not in self.opponents_suits):
+        if (
+            self.hand.diamonds == suit_length
+            and Diamonds() not in self.opponents_suits
+        ):
             unbid_suits.append(Diamonds())
-        if (self.hand.clubs == suit_length
-                and Clubs() not in self.opponents_suits):
+        if (
+            self.hand.clubs == suit_length
+            and Clubs() not in self.opponents_suits
+        ):
             unbid_suits.append(Clubs())
         if len(unbid_suits) > 1:
             # Select best suit
-            if Spades() in unbid_suits and self.hand.honours['S'] > 1:
-                if (self.hand.honours['S'] > self.hand.honours['H'] and
-                        self.hand.honours['S'] > self.hand.honours['D'] and
-                        self.hand.honours['S'] > self.hand.honours['C']):
-                    return SelectedSuit('S', '019')
-            if Hearts() in unbid_suits and self.hand.honours['H'] > 1:
-                if (self.hand.honours['H'] > self.hand.honours['D'] and
-                        self.hand.honours['H'] > self.hand.honours['C']):
-                    return SelectedSuit('H', '019')
-            if Diamonds() in unbid_suits and self.hand.honours['D'] > 1:
-                if (self.hand.honours['D'] > self.hand.honours['C']):
-                    return SelectedSuit('D', '019')
-            if Clubs() in unbid_suits and self.hand.honours['C'] > 1:
-                return SelectedSuit('C', '019')
+            if Spades() in unbid_suits and self.hand.honours["S"] > 1:
+                if (
+                    self.hand.honours["S"] > self.hand.honours["H"]
+                    and self.hand.honours["S"] > self.hand.honours["D"]
+                    and self.hand.honours["S"] > self.hand.honours["C"]
+                ):
+                    return SelectedSuit("S", "019")
+            if Hearts() in unbid_suits and self.hand.honours["H"] > 1:
+                if (
+                    self.hand.honours["H"] > self.hand.honours["D"]
+                    and self.hand.honours["H"] > self.hand.honours["C"]
+                ):
+                    return SelectedSuit("H", "019")
+            if Diamonds() in unbid_suits and self.hand.honours["D"] > 1:
+                if self.hand.honours["D"] > self.hand.honours["C"]:
+                    return SelectedSuit("D", "019")
+            if Clubs() in unbid_suits and self.hand.honours["C"] > 1:
+                return SelectedSuit("C", "019")
         if unbid_suits:
             suit_name = unbid_suits[0].name
-            return SelectedSuit(suit_name, '019')
+            return SelectedSuit(suit_name, "019")
         return None
 
     def _has_entries(self):
@@ -330,14 +399,16 @@ class OpeningLeadSuit():
         # Select the best long suit with a 3 card sequence.
         if best_suit_with_sequence:
             suit = best_suit_with_sequence
-            suit.selection_reason = '002'
+            suit.selection_reason = "002"
             return log(inspect.stack(), suit)
 
         # Select a long suit with multiple honours.
         if self.hand.shape[0] >= 5 and long_suit_honours >= 2:
             long_suit = self.hand.longest_suit.name
-            return log(inspect.stack(),
-                       SelectedSuit(long_suit, selection_reason='001'))
+            return log(
+                inspect.stack(),
+                SelectedSuit(long_suit, selection_reason="001"),
+            )
 
         # Select from best 5+ card suit
         if self.hand.shape[0] == self.hand.shape[1]:
@@ -346,7 +417,8 @@ class OpeningLeadSuit():
             return suit
 
         suit = SelectedSuit(
-            self.hand.longest_suit.name, selection_reason='003')
+            self.hand.longest_suit.name, selection_reason="003"
+        )
         return log(inspect.stack(), suit)
 
     def _select_four_card_suit_for_blind_nt_contract(self):
@@ -360,29 +432,30 @@ class OpeningLeadSuit():
         # Select best 4 card suit with a sequence
         if best_suit_with_sequence:
             suit = best_suit_with_sequence
-            suit.selection_reason = '010'
+            suit.selection_reason = "010"
             return log(inspect.stack(), suit)
 
         # Select best 4 card suit with a  near sequence
         if best_suit_with_near_sequence:
             suit = best_suit_with_near_sequence
-            suit.selection_reason = '011'
+            suit.selection_reason = "011"
             return log(inspect.stack(), suit)
 
         # Select best 4 card suit with an interior sequence
         if best_suit_with_interior_sequence:
             suit = best_suit_with_interior_sequence
-            suit.selection_reason = '012'
+            suit.selection_reason = "012"
             return log(inspect.stack(), suit)
 
         # Select best 4 card suit
         if self.hand.shape[0] == self.hand.shape[1]:
             suit = self._select_best_four_card_suit()
-            suit.selection_reason = '006'
+            suit.selection_reason = "006"
             return log(inspect.stack(), suit)
 
         suit = SelectedSuit(
-            self.hand.longest_suit.name, selection_reason='005')
+            self.hand.longest_suit.name, selection_reason="005"
+        )
         return log(inspect.stack(), suit)
 
     def _select_best_four_card_suit(self):
@@ -394,7 +467,7 @@ class OpeningLeadSuit():
             four_card_suits = self._remove_tenaces(four_card_suits)
 
         if len(four_card_suits) == 1:
-            return (four_card_suits[0], '010')
+            return (four_card_suits[0], "010")
 
         if not four_card_suits:
             four_card_suits = self._equal_long_suits()
@@ -410,7 +483,7 @@ class OpeningLeadSuit():
         non_ace_suits = self._non_ace_suits(long_suits)
         if len(non_ace_suits) == 1:
             suit = non_ace_suits[0]
-            suit.selection_reason = '007'
+            suit.selection_reason = "007"
             return log(inspect.stack(), suit)
 
         elif len(non_ace_suits) > 1:
@@ -423,7 +496,7 @@ class OpeningLeadSuit():
             if touching_honours[suit.name]:
                 touching_honour_suits.append(suit)
         if len(touching_honour_suits) == 1:
-            touching_honour_suits[0].selection_reason = '009'
+            touching_honour_suits[0].selection_reason = "009"
             return log(inspect.stack(), touching_honour_suits[0])
         elif len(touching_honour_suits) >= 2:
             long_suits = touching_honour_suits
@@ -433,7 +506,8 @@ class OpeningLeadSuit():
 
         # Create a list of long suits with that number of honours.
         suits_with_honours = self._suits_with_most_honours(
-            long_suits, most_honours)
+            long_suits, most_honours
+        )
 
         # Select the suit with the best honours.
         if len(suits_with_honours) > 1:
@@ -441,19 +515,22 @@ class OpeningLeadSuit():
             suit = self._best_of_long_suits_with_honours(suits_with_honours)
         else:
             suit = suits_with_honours[0]
-        suit.selection_reason = '004'
+        suit.selection_reason = "004"
         return log(inspect.stack(), suit)
 
     def _remove_tenaces(self, candidate_suits):
         """Remove suits with tenaces from a list of suits."""
         candidates = [suit for suit in candidate_suits]
         for suit in candidates:
-            if ((Card(f'A{suit.name}') in self.hand.cards and
-                    Card(f'Q{suit.name}') in self.hand.cards and
-                    Card(f'K{suit.name}') not in self.hand.cards) or
-                    (Card(f'K{suit.name}') in self.hand.cards and
-                     Card(f'J{suit.name}') in self.hand.cards and
-                     Card(f'Q{suit.name}') not in self.hand.cards)):
+            if (
+                Card(f"A{suit.name}") in self.hand.cards
+                and Card(f"Q{suit.name}") in self.hand.cards
+                and Card(f"K{suit.name}") not in self.hand.cards
+            ) or (
+                Card(f"K{suit.name}") in self.hand.cards
+                and Card(f"J{suit.name}") in self.hand.cards
+                and Card(f"Q{suit.name}") not in self.hand.cards
+            ):
                 candidate_suits.remove(suit)
         return candidate_suits
 
@@ -479,14 +556,15 @@ class OpeningLeadSuit():
         """Return the best of suits with honours."""
         max_honour_points = self._most_honour_points(suit_list)
         honour_suits = self._suits_with_honour_points(
-            suit_list, max_honour_points)
+            suit_list, max_honour_points
+        )
         if len(honour_suits) == 1:
             suit = SelectedSuit(honour_suits[0].name)
         else:
             max_value = self._highest_suit_value(honour_suits)
             value_suits = self._get_suits_with_value(honour_suits, max_value)
             suit = value_suits[0]
-        suit.selection_reason = '008'
+        suit.selection_reason = "008"
         return suit
 
     def _equal_long_suits(self):
@@ -524,7 +602,8 @@ class OpeningLeadSuit():
 
         # find suits with longest sequences in 4+ card suits
         long_sequences = self._long_suit_sequences(
-            sequences, max_sequence_length)
+            sequences, max_sequence_length
+        )
         if len(long_sequences) == 0:
             return None
         if len(long_sequences) == 1:
@@ -537,7 +616,8 @@ class OpeningLeadSuit():
 
         #  find highest ranking sequence
         ranking_suits = self._get_highest_ranking_sequence(
-            long_suits, sequences)
+            long_suits, sequences
+        )
         if ranking_suits and len(ranking_suits) == 1:
             return long_sequences[0]
 
@@ -615,21 +695,29 @@ class OpeningLeadSuit():
             return None
         for suit_name in candidates:
             suit = SelectedSuit(suit_name)
-            if (Card(f'K{suit_name}') in self.hand.cards and
-                    Card(f'Q{suit_name}') in self.hand.cards and
-                    Card(f'T{suit_name}') in self.hand.cards):
+            if (
+                Card(f"K{suit_name}") in self.hand.cards
+                and Card(f"Q{suit_name}") in self.hand.cards
+                and Card(f"T{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'Q{suit_name}') in self.hand.cards and
-                    Card(f'J{suit_name}') in self.hand.cards and
-                    Card(f'9{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"Q{suit_name}") in self.hand.cards
+                and Card(f"J{suit_name}") in self.hand.cards
+                and Card(f"9{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'J{suit_name}') in self.hand.cards and
-                    Card(f'T{suit_name}') in self.hand.cards and
-                    Card(f'8{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"J{suit_name}") in self.hand.cards
+                and Card(f"T{suit_name}") in self.hand.cards
+                and Card(f"8{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'T{suit_name}') in self.hand.cards and
-                    Card(f'9{suit_name}') in self.hand.cards and
-                    Card(f'7{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"T{suit_name}") in self.hand.cards
+                and Card(f"9{suit_name}") in self.hand.cards
+                and Card(f"7{suit_name}") in self.hand.cards
+            ):
                 return suit
         return None
 
@@ -643,25 +731,35 @@ class OpeningLeadSuit():
             return None
         for suit_name in candidates:
             suit = SelectedSuit(suit_name)
-            if (Card(f'A{suit_name}') in self.hand.cards and
-                    Card(f'Q{suit_name}') in self.hand.cards and
-                    Card(f'J{suit_name}') in self.hand.cards):
+            if (
+                Card(f"A{suit_name}") in self.hand.cards
+                and Card(f"Q{suit_name}") in self.hand.cards
+                and Card(f"J{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'K{suit_name}') in self.hand.cards and
-                    Card(f'J{suit_name}') in self.hand.cards and
-                    Card(f'T{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"K{suit_name}") in self.hand.cards
+                and Card(f"J{suit_name}") in self.hand.cards
+                and Card(f"T{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'Q{suit_name}') in self.hand.cards and
-                    Card(f'T{suit_name}') in self.hand.cards and
-                    Card(f'9{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"Q{suit_name}") in self.hand.cards
+                and Card(f"T{suit_name}") in self.hand.cards
+                and Card(f"9{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'J{suit_name}') in self.hand.cards and
-                    Card(f'9{suit_name}') in self.hand.cards and
-                    Card(f'8{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"J{suit_name}") in self.hand.cards
+                and Card(f"9{suit_name}") in self.hand.cards
+                and Card(f"8{suit_name}") in self.hand.cards
+            ):
                 return suit
-            elif (Card(f'T{suit_name}') in self.hand.cards and
-                    Card(f'8{suit_name}') in self.hand.cards and
-                    Card(f'7{suit_name}') in self.hand.cards):
+            elif (
+                Card(f"T{suit_name}") in self.hand.cards
+                and Card(f"8{suit_name}") in self.hand.cards
+                and Card(f"7{suit_name}") in self.hand.cards
+            ):
                 return suit
         return None
 
@@ -671,7 +769,7 @@ class OpeningLeadSuit():
         ace_suits = []
         non_ace_suits = []
         for suit in suit_list:
-            card = Card(f'A{suit.name}')
+            card = Card(f"A{suit.name}")
             if card in self.hand.cards:
                 ace_suits.append(suit)
             else:
@@ -734,39 +832,46 @@ class OpeningLeadSuit():
                 break
 
         if self._no_selected_suit_or_no_cards(selected_suit):
-            print('No suit found.', self.hand,
-                  self.denomination, self.opponents_bids)
-            assert False, 'No suit found for suit contract.'
+            print(
+                "No suit found.",
+                self.hand,
+                self.denomination,
+                self.opponents_bids,
+            )
+            assert False, "No suit found for suit contract."
         return selected_suit
 
     def _defend_against_slam(self):
         """Return a suit against a slam bid."""
         if self.contract.level >= 6:
-            if Call('D') in self.partners_bids:
+            if Call("D") in self.partners_bids:
                 calls = [call for call in self.board.auction.calls]
                 calls.reverse()
                 double = False
                 for call in calls:
                     if double:
                         if call.is_suit_call:
-                            return log(inspect.stack(),
-                                       SelectedSuit(
-                                           call.denomination.name, '031'))
+                            return log(
+                                inspect.stack(),
+                                SelectedSuit(call.denomination.name, "031"),
+                            )
                         else:
                             for dummys_call in self.dummys_bids:
                                 if dummys_call.is_suit_call:
                                     dummys_suit = dummys_call.denomination.name
-                                    return log(inspect.stack(),
-                                               SelectedSuit(
-                                                   dummys_suit, '032'))
-                    if call == Call('D'):
+                                    return log(
+                                        inspect.stack(),
+                                        SelectedSuit(dummys_suit, "032"),
+                                    )
+                    if call == Call("D"):
                         double = True
             if self.hand.hcp >= 7:
                 for suit in SUITS:
                     if suit != self.contract.denomination.name:
-                        if Card(f'K{suit}') in self.hand.cards:
-                            return log(inspect.stack(),
-                                       SelectedSuit(suit, '030'))
+                        if Card(f"K{suit}") in self.hand.cards:
+                            return log(
+                                inspect.stack(), SelectedSuit(suit, "030")
+                            )
             return None
         return None
 
@@ -784,7 +889,7 @@ class OpeningLeadSuit():
         sequences = self.hand.honour_sequences()
         selected_suit = self._get_best_sequence_suit(sequences)
         if selected_suit:
-            selected_suit.selection_reason = '002'
+            selected_suit.selection_reason = "002"
         return selected_suit
 
     def _trump_after_double(self):
@@ -794,9 +899,11 @@ class OpeningLeadSuit():
             if not call.is_pass:
                 partner_passed = False
                 break
-        if Call('D') in self.leaders_bids and partner_passed:
-            return log(inspect.stack(),
-                       SelectedSuit(self.contract.denomination.name, '028'))
+        if Call("D") in self.leaders_bids and partner_passed:
+            return log(
+                inspect.stack(),
+                SelectedSuit(self.contract.denomination.name, "028"),
+            )
 
     def _dummy_has_long_suit(self):
         """Return the unbid suit if dummy has long suit."""
@@ -813,7 +920,7 @@ class OpeningLeadSuit():
         for denomination, value in denominations.items():
             if value:
                 suit = self._equal_long_suits()[0]
-                return log(inspect.stack(), SelectedSuit(suit.name, '029'))
+                return log(inspect.stack(), SelectedSuit(suit.name, "029"))
         return None
 
     def _suit_with_AK(self):
@@ -823,17 +930,19 @@ class OpeningLeadSuit():
             if suit != self.denomination.name:
                 cards = self.hand.cards_by_suit[suit]
                 if len(cards) >= 2:
-                    if cards[0].rank == 'A' and cards[1].rank == 'K':
+                    if cards[0].rank == "A" and cards[1].rank == "K":
                         candidate_suits.append(suit)
         if len(candidate_suits) > 1:
-            partners_suits = [call.denomination.name
-                              for call in self.partners_bids]
+            partners_suits = [
+                call.denomination.name for call in self.partners_bids
+            ]
             for suit in candidate_suits:
                 if suit in partners_suits:
-                    return log(inspect.stack(), SelectedSuit(suit, '006'))
+                    return log(inspect.stack(), SelectedSuit(suit, "006"))
         elif candidate_suits:
-            return log(inspect.stack(),
-                       SelectedSuit(candidate_suits[0], '007'))
+            return log(
+                inspect.stack(), SelectedSuit(candidate_suits[0], "007")
+            )
         return None
 
     def _suit_with_singleton(self):
@@ -851,16 +960,19 @@ class OpeningLeadSuit():
                 if len(cards) == 1:
                     candidate_suits.append(suit)
         if candidate_suits:
-            return log(inspect.stack(),
-                       SelectedSuit(candidate_suits[0].name, '008'))
+            return log(
+                inspect.stack(), SelectedSuit(candidate_suits[0].name, "008")
+            )
         return None
 
     def _suit_bid_by_partner(self):
         """Return suit bid by partner."""
         for call in self.partners_bids:
             if call.is_suit_call:
-                return log(inspect.stack(),
-                           SelectedSuit(call.denomination.name, '020'))
+                return log(
+                    inspect.stack(),
+                    SelectedSuit(call.denomination.name, "020"),
+                )
         return None
 
     def _suit_if_not_deprecated(self):
@@ -874,17 +986,18 @@ class OpeningLeadSuit():
             return suit
 
         # Select the longest remaining suit
-        max_length = max([self.hand.cards_by_suit[suit]
-                          for suit in candidate_suits])
+        max_length = max(
+            [self.hand.cards_by_suit[suit] for suit in candidate_suits]
+        )
         for suit in candidate_suits:
             cards = self.hand.cards_by_suit[suit]
             if len(cards) == max_length:
-                return log(inspect.stack(), SelectedSuit(suit, '018'))
+                return log(inspect.stack(), SelectedSuit(suit, "018"))
         return None
 
     def _suit_from_non_deprecated_suits(self, suits):
         if len(suits) == 1:
-            return log(inspect.stack(), SelectedSuit(suits[0], '014'))
+            return log(inspect.stack(), SelectedSuit(suits[0], "014"))
 
         for suit in suits:
             cards = self.hand.cards_by_suit[suit]
@@ -892,15 +1005,15 @@ class OpeningLeadSuit():
 
             # Select suit with two honours
             if self._suit_has_two_honours(suit, cards):
-                return log(inspect.stack(), SelectedSuit(suit, '015'))
+                return log(inspect.stack(), SelectedSuit(suit, "015"))
 
             # Select doubleton with no honour
             if len(cards) == 2 and not honour:
-                return log(inspect.stack(), SelectedSuit(suit, '016'))
+                return log(inspect.stack(), SelectedSuit(suit, "016"))
 
             # Select suit with no honours
             if not honour:
-                return log(inspect.stack(), SelectedSuit(suit, '017'))
+                return log(inspect.stack(), SelectedSuit(suit, "017"))
         return None
 
     def _cards_contain_honour(self, cards):
@@ -911,15 +1024,15 @@ class OpeningLeadSuit():
 
     def _suit_has_two_honours(self, suit, cards):
         """Return True if the suit has at least two honours."""
-        if Card(f'K{suit}') in cards and Card(f'Q{suit}') in cards:
+        if Card(f"K{suit}") in cards and Card(f"Q{suit}") in cards:
             return True
-        elif Card(f'K{suit}') in cards and Card(f'J{suit}') in cards:
+        elif Card(f"K{suit}") in cards and Card(f"J{suit}") in cards:
             return True
-        elif Card(f'K{suit}') in cards and Card(f'T{suit}') in cards:
+        elif Card(f"K{suit}") in cards and Card(f"T{suit}") in cards:
             return True
-        elif Card(f'Q{suit}') in cards and Card(f'J{suit}') in cards:
+        elif Card(f"Q{suit}") in cards and Card(f"J{suit}") in cards:
             return True
-        elif Card(f'Q{suit}') in cards and Card(f'T{suit}') in cards:
+        elif Card(f"Q{suit}") in cards and Card(f"T{suit}") in cards:
             return True
         return False
 
@@ -936,13 +1049,19 @@ class OpeningLeadSuit():
             cards = self.hand.cards_by_suit[suit]
 
             # Do not underlead an A
-            if (len(cards) >= 2 and cards[0].rank == 'A'
-                    and cards[1].rank != 'K'):
+            if (
+                len(cards) >= 2
+                and cards[0].rank == "A"
+                and cards[1].rank != "K"
+            ):
                 remove = True
 
             # Do not lead from a doubleton headed by an honour
-            elif (len(cards) == 2 and cards[0].high_card_points and
-                  cards[1].value <= Card('9S').value):
+            elif (
+                len(cards) == 2
+                and cards[0].high_card_points
+                and cards[1].value <= Card("9S").value
+            ):
                 remove = True
 
             # Do not lead a singleton trump
@@ -961,17 +1080,19 @@ class OpeningLeadSuit():
         """Return the trump suit if it can be used."""
         cards = self.hand.cards_by_suit[self.denomination.name]
         if len(cards) >= 2 and not cards[0].high_card_points:
-            return log(inspect.stack(),
-                       SelectedSuit(self.denomination.name, '028'))
+            return log(
+                inspect.stack(), SelectedSuit(self.denomination.name, "028")
+            )
         return None
 
     def _get_best_sequence_suit(self, sequences):
         """Return the best suit sequence."""
         top_of_sequence = self._get_top_card_in_sequences(sequences)
         candidates = self._get_candidate_sequence_suits(
-            sequences, top_of_sequence)
+            sequences, top_of_sequence
+        )
         if len(candidates) == 1:
-            return log(inspect.stack(), SelectedSuit(candidates[0], '001'))
+            return log(inspect.stack(), SelectedSuit(candidates[0], "001"))
         return self._get_best_suit_for_equal_rank_sequences(candidates)
 
     def _get_top_card_in_sequences(self, sequences):
@@ -1009,19 +1130,20 @@ class OpeningLeadSuit():
             if self.hand.suit_holding[SelectedSuit(suit)] == max_suit_length:
                 suit_candidates.append(suit)
         if len(suit_candidates) == 1:
-            return SelectedSuit(suit_candidates[0], '002')
+            return SelectedSuit(suit_candidates[0], "002")
         else:
             majors = []
             for suit in suit_candidates:
-                if suit in 'SH':
+                if suit in "SH":
                     majors.append(suit)
                 if len(majors) == 1:
-                    return SelectedSuit(majors[0], '003')
+                    return SelectedSuit(majors[0], "003")
                 elif len(majors) == 2:
                     suit_candidates = majors
         if len(suit_candidates) > 1:
             suit_candidates = self._get_suit_with_highest_value(
-                suit_candidates)
+                suit_candidates
+            )
         return suit_candidates
 
     def _get_suit_with_highest_value(self, suit_candidates):
@@ -1035,60 +1157,65 @@ class OpeningLeadSuit():
             if values > ranking:
                 ranking = values
                 chosen_suit = suit
-        return SelectedSuit(chosen_suit, '004')
+        return SelectedSuit(chosen_suit, "004")
 
     def _touching_honours(self):
         """Return suit with touching honours."""
         touching_honours = self.hand.touching_honours()
         for suit in SUITS:
             if len(touching_honours[suit]) >= 2:
-                return log(inspect.stack(), SelectedSuit(suit, '027'))
+                return log(inspect.stack(), SelectedSuit(suit, "027"))
         return None
 
     def _partners_shortage(self):
         """Return partners short suit."""
-        last_suit = ''
+        last_suit = ""
         suit_fit = None
         for call in self.opponents_bids:
-            if (call.denomination == last_suit
-                    and call.denomination != self.contract.denomination):
+            if (
+                call.denomination == last_suit
+                and call.denomination != self.contract.denomination
+            ):
                 if call.is_suit_call:
                     suit_fit = call.denomination
                     break
             else:
                 last_suit = call.denomination
         if suit_fit and len(self.hand.cards_by_suit[suit_fit.name]) >= 4:
-            return log(inspect.stack(), SelectedSuit(suit_fit.name, '026'))
+            return log(inspect.stack(), SelectedSuit(suit_fit.name, "026"))
         return None
 
     def _best_of_poor_suits(self):
         """Select best suit from poor choices."""
-        suits = [Denomination(suit) for suit in SUITS
-                 if Denomination(suit) not in self.opponents_suits]
+        suits = [
+            Denomination(suit)
+            for suit in SUITS
+            if Denomination(suit) not in self.opponents_suits
+        ]
         deprecated_suits = []
         for suit in suits:
             cards = self.hand.cards_by_suit[suit.name]
             if len(cards) >= 2:
-                if cards[0].rank == 'A' and cards[1].rank != 'K':
+                if cards[0].rank == "A" and cards[1].rank != "K":
                     deprecated_suits.append(suit)
         for suit in deprecated_suits:
             suits.remove(suit)
 
         if len(suits) == 1 and self.hand.cards_by_suit[suits[0].name]:
-            return log(inspect.stack(), SelectedSuit(suits[0].name, '016'))
+            return log(inspect.stack(), SelectedSuit(suits[0].name, "016"))
         # Use K high suit rather than Q etc.
         for suit in suits:
             cards = self.hand.cards_by_suit[suit.name]
-            if Card(f'K{suit.name}') in cards:
-                return log(inspect.stack(), SelectedSuit(suit.name, '023'))
-            if Card(f'Q{suit.name}') in cards:
-                return log(inspect.stack(), SelectedSuit(suit.name, '024'))
-            if Card(f'J{suit.name}') in cards:
-                return log(inspect.stack(), SelectedSuit(suit.name, '025'))
+            if Card(f"K{suit.name}") in cards:
+                return log(inspect.stack(), SelectedSuit(suit.name, "023"))
+            if Card(f"Q{suit.name}") in cards:
+                return log(inspect.stack(), SelectedSuit(suit.name, "024"))
+            if Card(f"J{suit.name}") in cards:
+                return log(inspect.stack(), SelectedSuit(suit.name, "025"))
 
         cards = self.hand.cards_by_suit[self.hand.longest_suit.name]
-        if cards[0].rank != 'A':
-            selected_suit = SelectedSuit(self.hand.longest_suit.name, '005')
+        if cards[0].rank != "A":
+            selected_suit = SelectedSuit(self.hand.longest_suit.name, "005")
         else:
-            selected_suit = SelectedSuit(self.hand.second_suit.name, '888')
+            selected_suit = SelectedSuit(self.hand.second_suit.name, "888")
         return selected_suit

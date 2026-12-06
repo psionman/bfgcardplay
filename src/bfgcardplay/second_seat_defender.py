@@ -2,18 +2,20 @@
 
 import inspect
 
-from bridgeobjects import Card, CARD_VALUES, SUITS, Suit
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
+from bfgcardplay.data_classes import SuitCards
+from bfgcardplay.defender_play import (
+    best_discard,
+    get_hilo_signal_card,
+    signal_card,
+    surplus_card,
+)
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player
-from bfgcardplay.utilities import get_suit_strength
 from bfgcardplay.second_seat import SecondSeat
-from bfgcardplay.defender_play import (
-    get_hilo_signal_card, signal_card, surplus_card, best_discard)
-from bfgcardplay.data_classes import SuitCards
-
-MODULE_COLOUR = 'green'
+from bfgcardplay.utilities import get_suit_strength
 
 
 class SecondSeatDefender(SecondSeat):
@@ -34,8 +36,10 @@ class SecondSeatDefender(SecondSeat):
         if not cards:
             return self._select_card_if_void()
 
-        if (player.is_winner_defender(cards[0], trick) and
-                len(player.dummys_unplayed_cards[trick.suit.name]) <= 2):
+        if (
+            player.is_winner_defender(cards[0], trick)
+            and len(player.dummys_unplayed_cards[trick.suit.name]) <= 2
+        ):
             return log(inspect.stack(), cards[0])
 
         # Cover honour with honour
@@ -100,10 +104,9 @@ class SecondSeatDefender(SecondSeat):
             else:
                 dummys_top_value = player.dummys_unplayed_cards[suit][0].value
 
-            dummy_safe = ((player.dummy_on_right and
-                          cards[0].value < dummys_top_value) or
-                          (player.dummy_on_left and
-                          cards[0].value > dummys_top_value))
+            dummy_safe = (
+                player.dummy_on_right and cards[0].value < dummys_top_value
+            ) or (player.dummy_on_left and cards[0].value > dummys_top_value)
             if dummy_safe:
                 return log(inspect.stack(), cards[0])
         return None
@@ -111,14 +114,18 @@ class SecondSeatDefender(SecondSeat):
     def _play_doubleton_king(self) -> Card:
         player = self.player
         suit = self.trick.suit.name
-        (ace, king) = SuitCards(suit).cards('A', 'K')
+        (ace, king) = SuitCards(suit).cards("A", "K")
         ace_safe = (
             player.dummy_on_right
             and ace in player.dummys_unplayed_cards[suit]
             or player.dummy_on_left
-            and ace not in player.dummys_unplayed_cards[suit])
-        if (len(player.unplayed_cards) == 2
-                and self.cards[0] == king and ace_safe):
+            and ace not in player.dummys_unplayed_cards[suit]
+        )
+        if (
+            len(player.unplayed_cards) == 2
+            and self.cards[0] == king
+            and ace_safe
+        ):
             return log(inspect.stack(), king)
         return None
 
@@ -141,10 +148,10 @@ class SecondSeatDefender(SecondSeat):
             if player.dummy_holds_adjacent_card(trick.cards[0]):
                 cover_allowed = False
 
-        if cover_allowed and trick.cards[0].value >= CARD_VALUES['9']:
+        if cover_allowed and trick.cards[0].value >= CARD_VALUES["9"]:
             # nine or above
             if len(cards) >= 2:
-                if cards[1].value >= CARD_VALUES['T']:
+                if cards[1].value >= CARD_VALUES["T"]:
                     for card in cards[::-1]:
                         if card.value > trick.cards[0].value:
                             return log(inspect.stack(), card)
@@ -155,9 +162,9 @@ class SecondSeatDefender(SecondSeat):
         suit_name = self.trick.suit.name
         if player.dummy_on_right:
             for card in self.cards:
-                if card.is_honour and card.rank != 'A':
+                if card.is_honour and card.rank != "A":
                     value = card.value
-                    test_card = Card(CARD_VALUES[value+1], suit_name)
+                    test_card = Card(CARD_VALUES[value + 1], suit_name)
                     if test_card in player.dummys_unplayed_cards[suit_name]:
                         return log(inspect.stack(), card)
         return None
@@ -166,10 +173,14 @@ class SecondSeatDefender(SecondSeat):
         """Return card if cannot follow suit."""
         player = self.player
         manager = global_vars.manager
-        if (player.trump_suit and player.unplayed_cards[player.trump_suit]
-                and player.is_defender):
-            return log(inspect.stack(),
-                       player.unplayed_cards[player.trump_suit][-1])
+        if (
+            player.trump_suit
+            and player.unplayed_cards[player.trump_suit]
+            and player.is_defender
+        ):
+            return log(
+                inspect.stack(), player.unplayed_cards[player.trump_suit][-1]
+            )
 
         best_suit = self._best_suit(player)
 

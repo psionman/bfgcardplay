@@ -2,16 +2,16 @@
 
 import inspect
 
-from bridgeobjects import SUITS, Card, Suit
 from bfgdealer import Trick
+from bridgeobjects import SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player
-from bfgcardplay.utilities import other_suit_for_signals, get_suit_strength
+from bfgcardplay.utilities import get_suit_strength, other_suit_for_signals
 
 
-class SecondSeat():
+class SecondSeat:
     def __init__(self, player: Player):
         self.player = player
         self.trick = player.board.tricks[-1]
@@ -22,22 +22,27 @@ class SecondSeat():
         trick = self.trick
         manager = global_vars.manager
         # Trump if appropriate
-        if (player.trump_suit and
-                player.unplayed_cards[player.trump_suit] and
-                not player.is_defender):
+        if (
+            player.trump_suit
+            and player.unplayed_cards[player.trump_suit]
+            and not player.is_defender
+        ):
             if not player.opponents_trumps:
                 return log(
                     inspect.stack(),
-                    player.unplayed_cards[player.trump_suit][-1])
+                    player.unplayed_cards[player.trump_suit][-1],
+                )
             elif len(player.total_unplayed_cards[trick.suit.name]) > 7:
                 # TODO crude
                 return log(
                     inspect.stack(),
-                    player.unplayed_cards[player.trump_suit][-1])
+                    player.unplayed_cards[player.trump_suit][-1],
+                )
             else:
                 return log(
                     inspect.stack(),
-                    player.unplayed_cards[player.trump_suit][0])
+                    player.unplayed_cards[player.trump_suit][0],
+                )
 
         suit = self._best_suit(player)
 
@@ -63,10 +68,10 @@ class SecondSeat():
 
         # for suit_name in SUITS:
         #     if player.unplayed_cards[suit]:
-                # card_count = len(player.unplayed_cards[suit])
-                # if card_count > len(player.total_unplayed_cards[suit]) - card_count:
-                #     return log(
-                #         inspect.stack(), player.unplayed_cards[suit][-1])
+        # card_count = len(player.unplayed_cards[suit])
+        # if card_count > len(player.total_unplayed_cards[suit]) - card_count:
+        #     return log(
+        #         inspect.stack(), player.unplayed_cards[suit][-1])
         return log(inspect.stack(), player.suit_cards[suit.name][-1])
 
     def _best_suit(self, player: Player) -> Suit:
