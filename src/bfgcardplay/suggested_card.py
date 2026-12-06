@@ -1,26 +1,25 @@
 # suggested_card.py
 
 """Suggested card for Card Player."""
-from bridgeobjects import Card, SEATS
+
 from bfgdealer import Board
+from bridgeobjects import SEATS, Card
 
 import bfgcardplay.global_variables as global_vars
-from bfgcardplay.player import Player
+from bfgcardplay.first_seat_declarer_nt import FirstSeatDeclarerNT
+from bfgcardplay.first_seat_declarer_suit import FirstSeatDeclarerSuit
+from bfgcardplay.first_seat_defender import FirstSeatDefender
+from bfgcardplay.fourth_seat_declarer import FourthSeatDeclarer
+from bfgcardplay.fourth_seat_defender import FourthSeatDefender
 from bfgcardplay.opening_lead_card import opening_lead_card
 from bfgcardplay.opening_lead_suit import opening_lead_suit
-from bfgcardplay.first_seat_defender import FirstSeatDefender
-from bfgcardplay.first_seat_declarer_suit import FirstSeatDeclarerSuit
-from bfgcardplay.first_seat_declarer_nt import FirstSeatDeclarerNT
-from bfgcardplay.second_seat_defender import SecondSeatDefender
+from bfgcardplay.player import Player
 from bfgcardplay.second_seat_declarer import SecondSeatDeclarer
-from bfgcardplay.third_seat_defender import ThirdSeatDefender
+from bfgcardplay.second_seat_defender import SecondSeatDefender
 from bfgcardplay.third_seat_declarer import ThirdSeatDeclarer
-from bfgcardplay.fourth_seat_defender import FourthSeatDefender
-from bfgcardplay.fourth_seat_declarer import FourthSeatDeclarer
+from bfgcardplay.third_seat_defender import ThirdSeatDefender
 
 # from .double_dummy import double_dummy_suggestion
-
-MODULE_COLOUR = 'green'
 
 
 def next_card(board: Board, use_double_dummy: bool = False) -> Card | None:
@@ -33,7 +32,7 @@ def next_card(board: Board, use_double_dummy: bool = False) -> Card | None:
     #     double_dummy_card = double_dummy_suggestion(board, card_to_play)
     #     if double_dummy_card:
     #         # TODO Temporary print
-    #         cprint(f'get card {card_to_play} {double_dummy_card}', 'red')
+    #         print(f'get card {card_to_play} {double_dummy_card}')
     #         return double_dummy_card
 
     return card_to_play
@@ -62,7 +61,7 @@ def _next_card(board: Board) -> Card:
         return third_seat_card(player)
     if trick_cards == 3:
         return fourth_seat_card(player)
-    raise ValueError(f'No card to return for {board}')
+    raise ValueError(f"No card to return for {board}")
 
 
 def _opening_lead(board: Board) -> Card:

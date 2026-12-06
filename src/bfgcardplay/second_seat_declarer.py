@@ -2,15 +2,13 @@
 
 import inspect
 
-from bridgeobjects import SUITS, Card, Suit, CARD_VALUES
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player
 from bfgcardplay.second_seat import SecondSeat
 from bfgcardplay.utilities import get_list_of_best_scores, get_suit_strength
-
-MODULE_COLOUR = "green"
 
 
 class SecondSeatDeclarer(SecondSeat):
@@ -106,7 +104,9 @@ class SecondSeatDeclarer(SecondSeat):
         player = self.player
         trick = self.trick
         cards = self.cards
-        opponents_unplayed_cards = player.opponents_unplayed_cards[trick.suit.name]
+        opponents_unplayed_cards = player.opponents_unplayed_cards[
+            trick.suit.name
+        ]
         if cards and opponents_unplayed_cards:
             partners_cards = player.partners_suit_cards[trick.suit.name]
             partner_can_win = False
@@ -132,7 +132,9 @@ class SecondSeatDeclarer(SecondSeat):
             player.our_unplayed_cards[trick.suit.name]
         )
         my_unplayed_cards = len(player.unplayed_cards[trick.suit.name])
-        partners_unplayed_cards = len(player.partners_unplayed_cards[trick.suit.name])
+        partners_unplayed_cards = len(
+            player.partners_unplayed_cards[trick.suit.name]
+        )
         if (
             trick.cards[0].value >= CARD_VALUES["T"]
             and trick.cards[0].value < cards[0].value
@@ -176,7 +178,9 @@ class SecondSeatDeclarer(SecondSeat):
         partner_void = True
         if player.partners_unplayed_cards[trick.suit.name]:
             partner_void = False
-            partners_top_card = player.partners_unplayed_cards[trick.suit.name][0]
+            partners_top_card = player.partners_unplayed_cards[
+                trick.suit.name
+            ][0]
             partner_honour = partners_top_card.is_honour
 
         if partner_void or not partner_honour:
@@ -220,7 +224,9 @@ class SecondSeatDeclarer(SecondSeat):
                     card_count
                     > len(player.total_unplayed_cards[suit_name]) - card_count
                 ):
-                    return log(inspect.stack(), player.unplayed_cards[suit_name][-1])
+                    return log(
+                        inspect.stack(), player.unplayed_cards[suit_name][-1]
+                    )
 
         lengths = {suit: 0 for suit in SUITS}
         for suit in SUITS:
@@ -231,9 +237,13 @@ class SecondSeatDeclarer(SecondSeat):
 
         long_suits = get_list_of_best_scores(lengths)
         if player.unplayed_cards[long_suits[0]]:
-            return log(inspect.stack(), player.unplayed_cards[long_suits[0]][-1])
+            return log(
+                inspect.stack(), player.unplayed_cards[long_suits[0]][-1]
+            )
 
-        return log(inspect.stack(), player.unplayed_cards[player.trump_suit.name][-1])
+        return log(
+            inspect.stack(), player.unplayed_cards[player.trump_suit.name][-1]
+        )
 
     def _trump_if_appropriate(self) -> Suit | None:
         """Trump if appropriate."""
@@ -255,7 +265,9 @@ class SecondSeatDeclarer(SecondSeat):
                 trump_low = False
 
             partners_cards = player.partners_unplayed_cards[suit_name]
-            partners_trumps = player.partners_unplayed_cards[player.trump_suit.name]
+            partners_trumps = player.partners_unplayed_cards[
+                player.trump_suit.name
+            ]
             my_trumps = player.unplayed_cards[player.trump_suit]
             if not partners_cards and partners_trumps:
                 if len(my_trumps) > len(partners_trumps):

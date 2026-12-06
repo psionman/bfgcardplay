@@ -1,19 +1,23 @@
 """Third seat card play for defender."""
 
 import inspect
-from bfgcardplay.logger import log
 
-from bridgeobjects import SUITS, Card, CARD_VALUES, Suit
-from bfgcardplay.player import Player
-from bfgcardplay.utilities import (other_suit_for_signals, get_suit_strength,
-                                   trick_card_values, card_values)
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
-from bfgcardplay.third_seat import ThirdSeat
-from bfgcardplay.defender_play import (deduce_partner_void_in_trumps,
-                                       get_hilo_signal_card)
 import bfgcardplay.global_variables as global_vars
-
-MODULE_COLOUR = 'blue'
+from bfgcardplay.defender_play import (
+    deduce_partner_void_in_trumps,
+    get_hilo_signal_card,
+)
+from bfgcardplay.logger import log
+from bfgcardplay.player import Player
+from bfgcardplay.third_seat import ThirdSeat
+from bfgcardplay.utilities import (
+    card_values,
+    get_suit_strength,
+    other_suit_for_signals,
+    trick_card_values,
+)
 
 MAXIMUM_TRICKS = 13
 TRUMP_VALUE_UPLIFT = 13
@@ -65,9 +69,11 @@ class ThirdSeatDefender(ThirdSeat):
             return card
 
         # Play winner if possible
-        if (not player.is_winner_defender(trick.cards[0], trick) and
-                not trick.cards[0].is_honour and
-                cards[0].value > trick.cards[1].value):
+        if (
+            not player.is_winner_defender(trick.cards[0], trick)
+            and not trick.cards[0].is_honour
+            and cards[0].value > trick.cards[1].value
+        ):
             return log(inspect.stack(), cards[0])
 
         # Doubleton - play the higher
@@ -88,7 +94,9 @@ class ThirdSeatDefender(ThirdSeat):
 
         if player.trump_suit and trick.suit == player.trump_suit:
             if deduce_partner_void_in_trumps(player):
-                player.voids[player.partner_seat][player.trump_suit.name] = True
+                player.voids[player.partner_seat][player.trump_suit.name] = (
+                    True
+                )
 
         suit_name = trick.suit.name
         if player.trick_number == 1:
@@ -114,7 +122,10 @@ class ThirdSeatDefender(ThirdSeat):
                 return log(inspect.stack(), cards[0])
         if player.trick_number == 2:
             if player.board.tricks[0] == trick.suit:
-                if player.board.tricks[0].cards[0].is_honour and len(cards) <= 2:
+                if (
+                    player.board.tricks[0].cards[0].is_honour
+                    and len(cards) <= 2
+                ):
                     return log(inspect.stack(), cards[0])
         if len(cards) == 3:
             leading_card = trick.cards[0]
@@ -127,15 +138,17 @@ class ThirdSeatDefender(ThirdSeat):
         trick = self.trick
         # TODO is this too specific?
         suit = trick.suit
-        jack = Card('J', suit.name)
-        queen = Card('Q', suit.name)
-        king = Card('K', suit.name)
-        ace = Card('A', suit.name)
-        if (trick.cards[0] == jack and
-                ace in player.dummys_unplayed_cards[suit.name] and
-                player.dummy_on_right and
-                king in player.unplayed_cards[suit.name] and
-                queen not in player.unplayed_cards[suit.name]):
+        jack = Card("J", suit.name)
+        queen = Card("Q", suit.name)
+        king = Card("K", suit.name)
+        ace = Card("A", suit.name)
+        if (
+            trick.cards[0] == jack
+            and ace in player.dummys_unplayed_cards[suit.name]
+            and player.dummy_on_right
+            and king in player.unplayed_cards[suit.name]
+            and queen not in player.unplayed_cards[suit.name]
+        ):
             return log(inspect.stack(), king)
         return None
 
@@ -144,7 +157,7 @@ class ThirdSeatDefender(ThirdSeat):
         cards = self.cards
         manager = global_vars.manager
         suit_name = self.trick.suit.name
-        if len(cards) == 2 and cards[0].value < CARD_VALUES['K']:
+        if len(cards) == 2 and cards[0].value < CARD_VALUES["K"]:
             manager.set_like_dislike(player.seat, suit_name, 1)
             return log(inspect.stack(), cards[0])
         return None
@@ -154,12 +167,17 @@ class ThirdSeatDefender(ThirdSeat):
         cards = self.cards
         manager = global_vars.manager
         suit_name = self.trick.suit.name
-        if not manager.like_dislike(player.seat, suit_name) or not player.suit_rounds[suit_name]:
+        if (
+            not manager.like_dislike(player.seat, suit_name)
+            or not player.suit_rounds[suit_name]
+        ):
             if cards[0].is_honour:
                 for card in cards[1:]:
                     if not card.is_honour:
-                        if card.value >= CARD_VALUES['7']:
-                            manager.set_like_dislike(player.seat, card.suit.name, 1)
+                        if card.value >= CARD_VALUES["7"]:
+                            manager.set_like_dislike(
+                                player.seat, card.suit.name, 1
+                            )
                         return log(inspect.stack(), card)
                 manager.set_like_dislike(player.seat, cards[-1].suit.name, 0)
         return get_hilo_signal_card(self)
@@ -200,17 +218,22 @@ class ThirdSeatDefender(ThirdSeat):
         values = trick_card_values(self.trick, player.trump_suit)
         if player.trump and player.trump_cards:
             for card in player.trump_cards[::-1]:
-                if (card.value + TRUMP_VALUE_UPLIFT > values[0] + 1 and
-                        card.value + TRUMP_VALUE_UPLIFT > values[1]):
+                if (
+                    card.value + TRUMP_VALUE_UPLIFT > values[0] + 1
+                    and card.value + TRUMP_VALUE_UPLIFT > values[1]
+                ):
                     return log(inspect.stack(), card)
         return None
 
     def _defeat_contract(self) -> Card:
         player = self.player
         trick = self.trick
-        if (player.is_winner_defender(self.cards[0], trick) and
-                not player.is_winner_defender(trick.cards[0], trick) and
-                player.defenders_tricks >= MAXIMUM_TRICKS - player.declarers_target):
+        if (
+            player.is_winner_defender(self.cards[0], trick)
+            and not player.is_winner_defender(trick.cards[0], trick)
+            and player.defenders_tricks
+            >= MAXIMUM_TRICKS - player.declarers_target
+        ):
             return log(inspect.stack(), self.cards[0])
         return None
 
@@ -257,8 +280,13 @@ class ThirdSeatDefender(ThirdSeat):
         player = self.player
         trick = self.trick
         if not player.is_winner_defender(trick.cards[0], trick):
-            top_touching_honour = player.touching_honours_in_hand(player.hand, trick.suit.name)
-            if top_touching_honour and top_touching_honour.value > trick.cards[1].value:
+            top_touching_honour = player.touching_honours_in_hand(
+                player.hand, trick.suit.name
+            )
+            if (
+                top_touching_honour
+                and top_touching_honour.value > trick.cards[1].value
+            ):
                 return log(inspect.stack(), top_touching_honour)
         return None
 
@@ -302,7 +330,10 @@ class ThirdSeatDefender(ThirdSeat):
             values = trick_card_values(trick, player.trump_suit)
             if values[1] > values[0]:
                 card_value = self._get_card_value(card)
-                if card_value > player.dummys_unplayed_cards[trick.suit.name][0].value:
+                if (
+                    card_value
+                    > player.dummys_unplayed_cards[trick.suit.name][0].value
+                ):
                     return log(inspect.stack(), card)
         return None
 
@@ -310,12 +341,15 @@ class ThirdSeatDefender(ThirdSeat):
         player = self.player
         card_value = self._get_card_value(card)
         values = trick_card_values(self.trick, player.trump_suit)
-        if (card_value > values[0] + 3 and
-                card_value > values[1] and
-                len(self.cards) > index + 1 and
-                card.value != self.cards[index+1].value + 1):
-            if (not self._seat_dominates_left_hand_dummy_tenace(card) and
-                    not self._ace_is_deprecated(self.trick, card)):
+        if (
+            card_value > values[0] + 3
+            and card_value > values[1]
+            and len(self.cards) > index + 1
+            and card.value != self.cards[index + 1].value + 1
+        ):
+            if not self._seat_dominates_left_hand_dummy_tenace(
+                card
+            ) and not self._ace_is_deprecated(self.trick, card):
                 return log(inspect.stack(), card)
         return None
 
@@ -339,10 +373,12 @@ class ThirdSeatDefender(ThirdSeat):
             if player.trump_cards:
                 unplayed_cards = player.total_unplayed_cards[trick.suit.name]
                 if unplayed_cards:
-                    if (values[1] > values[0] or
-                            trick.cards[0].value < unplayed_cards[0].value):
+                    if (
+                        values[1] > values[0]
+                        or trick.cards[0].value < unplayed_cards[0].value
+                    ):
                         for card in player.trump_cards[::-1]:
-                            if card.value+TRUMP_VALUE_UPLIFT > values[1]:
+                            if card.value + TRUMP_VALUE_UPLIFT > values[1]:
                                 return log(inspect.stack(), card)
 
         # Signal suit preference first time it is led."""
@@ -396,7 +432,10 @@ class ThirdSeatDefender(ThirdSeat):
         if player.trump_suit:
             suits_already_signed.append(player.trump_suit)
         for board_trick in player.board.tricks:
-            if board_trick.leader == player.partner_seat and board_trick != trick:
+            if (
+                board_trick.leader == player.partner_seat
+                and board_trick != trick
+            ):
                 suits_already_signed.append(board_trick.start_suit)
 
         if trick.start_suit not in suits_already_signed:

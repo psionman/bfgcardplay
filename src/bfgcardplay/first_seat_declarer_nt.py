@@ -1,21 +1,23 @@
 # first_seat_declarer_nt.py
 """ First seat card play for declarer in NT contracts."""
 
-import random
 import inspect
-
+import random
 
 from bridgeobjects import SUITS, Card, Suit
 
-from bfgcardplay.logger import log
 import bfgcardplay.declarer_play as declarer
 import bfgcardplay.global_variables as global_vars
-from bfgcardplay.utilities import (
-    get_list_of_best_scores, get_suit_strength, play_to_unblock,
-    get_list_of_best_suits)
-from bfgcardplay.player import Player, Cards
-from bfgcardplay.first_seat import FirstSeat
 from bfgcardplay.declarer_play import card_combinations
+from bfgcardplay.first_seat import FirstSeat
+from bfgcardplay.logger import log
+from bfgcardplay.player import Cards, Player
+from bfgcardplay.utilities import (
+    get_list_of_best_scores,
+    get_list_of_best_suits,
+    get_suit_strength,
+    play_to_unblock,
+)
 
 
 class FirstSeatDeclarerNT(FirstSeat):
@@ -145,15 +147,6 @@ class FirstSeatDeclarerNT(FirstSeat):
         manager = global_vars.manager
         if manager.suit_to_develop(player.seat):
             self._check_suit_to_develop()
-
-        # Look for suit to develop
-        # cprint(f'{dashboard.tricks_needed=}', MODULE_COLOUR)
-        # cprint(f'{dashboard.sure_tricks.count=}', MODULE_COLOUR)
-        # cprint(f'{dashboard.sure_tricks.cards=}', MODULE_COLOUR)
-        # cprint(f'{player.declarers_tricks=}', MODULE_COLOUR)
-        # cprint(f'{dashboard.probable_tricks.cards=}', MODULE_COLOUR)
-        # cprint(f'{dashboard.possible_tricks.cards=}', MODULE_COLOUR)
-        # # cprint(f'{dashboard.possible_promotions.cards=}', MODULE_COLOUR)
 
         # Play last winner in case no entry
         suit = self._play_winner_no_entry()

@@ -2,16 +2,14 @@
 
 import random
 
-from bridgeobjects import SUITS, Card, Suit, CARD_NAMES
+from bridgeobjects import CARD_NAMES, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.player import Player
 from bfgcardplay.utilities import get_list_of_best_scores
 
-MODULE_COLOUR = 'red'
 
-
-class FirstSeat():
+class FirstSeat:
 
     DEFAULT_SCORE = 1
     PARTNERS_SUIT_SCORE = 5

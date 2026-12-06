@@ -4,7 +4,7 @@ import inspect
 import random
 
 from bfgdealer import Trick
-from bridgeobjects import SUITS, Card, Suit, CARD_VALUES
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.defender_play import (
@@ -22,7 +22,6 @@ from bfgcardplay.utilities import (
     trick_card_values,
 )
 
-MODULE_COLOUR = "cyan"
 PLAYER_INDEX = 3
 
 
@@ -61,7 +60,8 @@ class FourthSeatDefender(FourthSeat):
                 card = Card(CARD_VALUES[value], trick.suit.name)
                 if (
                     card in unplayed_cards
-                    and card not in player.dummys_unplayed_cards[trick.suit.name]
+                    and card
+                    not in player.dummys_unplayed_cards[trick.suit.name]
                 ):
                     play_winner = True
                     break
@@ -92,7 +92,10 @@ class FourthSeatDefender(FourthSeat):
             if player.trump_cards:
                 if values[0] > values[1] or values[2] > values[1]:
                     for card in player.trump_cards[::-1]:
-                        if card.value + 13 > values[0] and card.value + 13 > values[2]:
+                        if (
+                            card.value + 13 > values[0]
+                            and card.value + 13 > values[2]
+                        ):
                             return log(inspect.stack(), card)
 
         # Do not signal with winners

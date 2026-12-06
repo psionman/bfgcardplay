@@ -1,19 +1,20 @@
 """Fourth seat card play for declarer."""
-import random
 
 import inspect
+import random
 
-from bridgeobjects import SUITS, Card, Suit, CARD_VALUES
 from bfgdealer import Trick
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
+import bfgcardplay.global_variables as global_vars
+from bfgcardplay.fourth_seat import FourthSeat
 from bfgcardplay.logger import log
 from bfgcardplay.player import Player
-from bfgcardplay.utilities import (get_list_of_best_scores, trick_card_values,
-                                   get_long_hand)
-from bfgcardplay.fourth_seat import FourthSeat
-import bfgcardplay.global_variables as global_vars
-
-MODULE_COLOUR = 'cyan'
+from bfgcardplay.utilities import (
+    get_list_of_best_scores,
+    get_long_hand,
+    trick_card_values,
+)
 
 
 class FourthSeatDeclarer(FourthSeat):
@@ -36,7 +37,7 @@ class FourthSeatDeclarer(FourthSeat):
         # Singleton
         if len(cards) == 1:
             return log(inspect.stack(), cards[0])
-        if manager.suit_strategy == '':
+        if manager.suit_strategy == "":
             pass
 
         # Play low if partner is winning trick
@@ -71,8 +72,10 @@ class FourthSeatDeclarer(FourthSeat):
             if player.trump_cards:
                 if values[0] > values[1] or values[2] > values[1]:
                     for card in player.trump_cards[::-1]:
-                        if (card.value + 13 > values[0]
-                                and card.value + 13 > values[2]):
+                        if (
+                            card.value + 13 > values[0]
+                            and card.value + 13 > values[2]
+                        ):
                             return log(inspect.stack(), card)
 
         # Discard if winner in partner's hand
@@ -105,8 +108,9 @@ class FourthSeatDeclarer(FourthSeat):
         for suit in random_suits:
             if player.unplayed_cards[suit]:
                 if not player.unplayed_cards[suit][-1].is_honour:
-                    return log(inspect.stack(),
-                               player.unplayed_cards[suit][-1])
+                    return log(
+                        inspect.stack(), player.unplayed_cards[suit][-1]
+                    )
 
         # Last resort - dump a low card
         for suit in random_suits:
@@ -137,24 +141,30 @@ class FourthSeatDeclarer(FourthSeat):
             return player.trump_suit
         return Suit(random.choice(best_suits))
 
-    def _duck_trick(self, player: Player, trick:
-                    Trick, cards: list[Card]) -> bool:
+    def _duck_trick(
+        self, player: Player, trick: Trick, cards: list[Card]
+    ) -> bool:
         """Return True if the player is to duck the trick."""
         opponents_unplayed_cards = player.opponents_unplayed_cards[
-            trick.suit.name]
+            trick.suit.name
+        ]
         if cards and opponents_unplayed_cards:
             # partners_cards = player.partners_suit_cards[trick.suit.name]
             # partner_can_win = False
             # if partners_cards:
             #     if  partners_cards[0].value > trick.cards[0].value:
             #         partner_can_win = True
-            if (len(cards) == 2 and cards[0].value == CARD_VALUES['K'] and
-                    Card('A', trick.suit.name) in opponents_unplayed_cards):
+            if (
+                len(cards) == 2
+                and cards[0].value == CARD_VALUES["K"]
+                and Card("A", trick.suit.name) in opponents_unplayed_cards
+            ):
                 return False
             can_win_trick = (
-                cards[0].value > opponents_unplayed_cards[0].value and
-                cards[0].value > trick.cards[0].value and
-                cards[0].value > trick.cards[2].value)
+                cards[0].value > opponents_unplayed_cards[0].value
+                and cards[0].value > trick.cards[0].value
+                and cards[0].value > trick.cards[2].value
+            )
             if self._rule_of_seven(player, trick) and can_win_trick:
                 return False
         return True

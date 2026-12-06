@@ -2,16 +2,15 @@
 
 import random
 
-from bridgeobjects import Suit, Card, SUITS
 from bfgbidding import Hand
+from bridgeobjects import SUITS, Card, Suit
 
 from .utilities import get_list_of_best_scores
 
-MODULE_COLOUR = 'magenta'
 
-
-class Cards():
+class Cards:
     """A class representing a set of cards."""
+
     def __init__(self, input: list[str] | list[Card] | Hand):
         self.list = []
         self.longest_suit = None
@@ -30,7 +29,7 @@ class Cards():
         if isinstance(input, Hand):
             cards = input.cards
         elif not isinstance(input, list):
-            raise TypeError('Cards must be a list of cards')
+            raise TypeError("Cards must be a list of cards")
         else:
             cards = input
 

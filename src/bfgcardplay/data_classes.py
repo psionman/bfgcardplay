@@ -1,17 +1,14 @@
-
 import random
 
-from bridgeobjects import Suit, Card, RANKS, SUITS
 from bfgbidding import Hand
+from bridgeobjects import RANKS, SUITS, Card, Suit
 
 from .utilities import get_list_of_best_scores
 
 
-MODULE_COLOUR = 'yellow'
-
-
-class Cards():
+class Cards:
     """A class representing a set of cards."""
+
     def __init__(self, input: list[str] | list[Card] | Hand):
         self.list = []
         self.longest_suit = None
@@ -26,14 +23,14 @@ class Cards():
         return len(self.list)
 
     def __repr__(self):
-        return f'Cards: {self.by_suit}'
+        return f"Cards: {self.by_suit}"
 
     def _create(self, input: list[str] | list[Card] | Hand):
         """Create a set of cards"""
         if isinstance(input, Hand):
             cards = input.cards
         elif not isinstance(input, list):
-            raise TypeError('Cards must be a list of cards')
+            raise TypeError("Cards must be a list of cards")
         else:
             cards = input
 
@@ -73,30 +70,31 @@ class Cards():
         return self._value
 
 
-class SuitCards():
+class SuitCards:
     """Represent all of the cards in a suit by name."""
+
     def __init__(self, suit: str):
         self.suit = suit
-        self.ace = Card('A', suit)
-        self.king = Card('K', suit)
-        self.queen = Card('Q', suit)
-        self.jack = Card('J', suit)
-        self.ten = Card('T', suit)
-        self.nine = Card('9', suit)
-        self.eight = Card('8', suit)
-        self.seven = Card('7', suit)
-        self.six = Card('6', suit)
-        self.five = Card('5', suit)
-        self.four = Card('4', suit)
-        self.three = Card('3', suit)
-        self.two = Card('2', suit)
+        self.ace = Card("A", suit)
+        self.king = Card("K", suit)
+        self.queen = Card("Q", suit)
+        self.jack = Card("J", suit)
+        self.ten = Card("T", suit)
+        self.nine = Card("9", suit)
+        self.eight = Card("8", suit)
+        self.seven = Card("7", suit)
+        self.six = Card("6", suit)
+        self.five = Card("5", suit)
+        self.four = Card("4", suit)
+        self.three = Card("3", suit)
+        self.two = Card("2", suit)
 
-    def cards(self, top_rank: str = '', bottom_rank: str = '') -> tuple[Card]:
+    def cards(self, top_rank: str = "", bottom_rank: str = "") -> tuple[Card]:
         """Return a tuple of the cards requested."""
         if not top_rank:
-            top_rank = 'A'
+            top_rank = "A"
         if not bottom_rank:
-            bottom_rank = '2'
+            bottom_rank = "2"
 
         cards = []
         ranks = [rank for rank in RANKS]
@@ -104,7 +102,7 @@ class SuitCards():
         ranks = ranks[:-1]
         top_index = ranks.index(top_rank)
         bottom_index = ranks.index(bottom_rank)
-        requested_ranks = ranks[top_index:bottom_index+1]
+        requested_ranks = ranks[top_index : bottom_index + 1]
         for rank in requested_ranks:
             cards.append(Card(rank, self.suit))
         return tuple(cards)
@@ -117,8 +115,9 @@ class SuitCards():
         return cards
 
 
-class CardArray():
+class CardArray:
     """Data structure for dashboard analyses"""
+
     def __init__(self, cards: list[Card]):
         self.cards = self.sort_cards(cards)
         self.suits = self._suits_from_cards()
@@ -136,9 +135,7 @@ class CardArray():
         return len(self.cards)
 
     def __repr__(self):
-        # cprint(f'{self.cards}', MODULE_COLOUR)
-        # cprint(f'{self.suits}', MODULE_COLOUR)
-        return ''
+        return ""
 
     @staticmethod
     def sort_cards(cards: list[Card]) -> list[Card]:

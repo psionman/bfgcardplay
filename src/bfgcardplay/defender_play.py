@@ -2,14 +2,12 @@
 
 import inspect
 
-from bridgeobjects import Card, Suit, CARD_VALUES, SUITS
+from bridgeobjects import CARD_VALUES, SUITS, Card, Suit
 
 import bfgcardplay.global_variables as global_vars
 from bfgcardplay.logger import log
-from bfgcardplay.utilities import other_suit_for_signals
 from bfgcardplay.player import Player
-
-MODULE_COLOUR = 'cyan'
+from bfgcardplay.utilities import other_suit_for_signals
 
 
 def deduce_partner_void_in_trumps(player: Player) -> bool:
@@ -17,8 +15,10 @@ def deduce_partner_void_in_trumps(player: Player) -> bool:
     suit = player.trump_suit.name
     auction = player.board.auction
     opening_call = auction.seat_calls[player.declarer][0]
-    if (opening_call.level == 3
-            and opening_call.denomination == player.trump_suit):
+    if (
+        opening_call.level == 3
+        and opening_call.denomination == player.trump_suit
+    ):
         my_trumps = player.hand.cards_by_suit[suit]
         dummys_trumps = player.hands[player.dummy].cards_by_suit[suit]
         if len(my_trumps) + len(dummys_trumps) >= 5:
@@ -28,8 +28,10 @@ def deduce_partner_void_in_trumps(player: Player) -> bool:
 
 def dummy_is_short_trump_hand(player: Player) -> bool:
     """Return True if dummy is short trump hand."""
-    return len(player.hands[player.dummy].cards_by_suit[
-        player.trump_suit.name]) <= 4
+    return (
+        len(player.hands[player.dummy].cards_by_suit[player.trump_suit.name])
+        <= 4
+    )
 
 
 def get_hilo_signal_card(caller) -> Card:
@@ -40,7 +42,7 @@ def get_hilo_signal_card(caller) -> Card:
     trick = player.board.tricks[-1]
     if len(cards) % 2 == 0:
         if len(cards) == 2:
-            if not cards[-2].is_honour and cards[-2].rank != 'T':
+            if not cards[-2].is_honour and cards[-2].rank != "T":
                 manager.set_even_odd(player.seat, trick.suit.name, 0)
                 return log(inspect.stack(), cards[-2])
             return log(inspect.stack(), cards[-1])
@@ -77,10 +79,13 @@ def surplus_card(player: Player) -> Card | None:
     for suit_name in SUITS:
         if player.unplayed_cards[suit_name]:
             card_count = len(player.unplayed_cards[suit_name])
-            if (card_count > len(player.total_unplayed_cards[suit_name])
-                    - card_count):
-                return log(inspect.stack(),
-                           player.unplayed_cards[suit_name][-1])
+            if (
+                card_count
+                > len(player.total_unplayed_cards[suit_name]) - card_count
+            ):
+                return log(
+                    inspect.stack(), player.unplayed_cards[suit_name][-1]
+                )
     return None
 
 
@@ -90,8 +95,9 @@ def best_discard(player: Player) -> Card:
     longest_suit = player.longest_suit
     longest_suit_cards = player.suit_cards[longest_suit]
     if player.trump_suit:
-        if len(longest_suit_cards) > len(player.dummys_unplayed_cards[
-                longest_suit]):
+        if len(longest_suit_cards) > len(
+            player.dummys_unplayed_cards[longest_suit]
+        ):
             return log(inspect.stack(), longest_suit_cards[-1])
 
     suits = [suit for suit in SUITS]
@@ -101,8 +107,11 @@ def best_discard(player: Player) -> Card:
             suits.remove(suit)
     for suit in suits:
         cards = player.suit_cards[suit]
-        if (len(cards) > len(player.dummys_unplayed_cards[suit]) or
-                len(cards) > 1 and cards[0].value == CARD_VALUES['A']):
+        if (
+            len(cards) > len(player.dummys_unplayed_cards[suit])
+            or len(cards) > 1
+            and cards[0].value == CARD_VALUES["A"]
+        ):
             return log(inspect.stack(), cards[-1])
 
     # Last resort - longest_suit

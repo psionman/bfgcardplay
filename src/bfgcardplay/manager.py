@@ -1,12 +1,10 @@
 """The manager supervises play and holds persistent data.
 It is created in global.py."""
 
-from bridgeobjects import SEATS, SUITS, RANKS, Suit
-
-MODULE_COLOUR = 'magenta'
+from bridgeobjects import RANKS, SEATS, SUITS, Suit
 
 DECLARER_STRATEGY = {
-    0: 'Draw trumps and establish long suit',
+    0: "Draw trumps and establish long suit",
 }
 
 ranks = [rank for rank in RANKS]
@@ -14,7 +12,7 @@ ranks.reverse()
 RANKS = ranks[:-1]
 
 
-class Manager():
+class Manager:
     def __init__(self):
         # TODO remove print statements
         # print('')
@@ -30,24 +28,28 @@ class Manager():
         # self.winning_suit = None
         self.long_player = None
         self.draw_trumps = False
-        self.missing_king = {seat: {suit_name: False
-                                    for suit_name in SUITS} for seat in SEATS}
+        self.missing_king = {
+            seat: {suit_name: False for suit_name in SUITS} for seat in SEATS
+        }
         self.working_suit = {seat: None for seat in SEATS}
         self._suit_to_develop = {seat: None for seat in SEATS}
-        self._suit_strategy = {seat: {suit: ''
-                                      for suit in SUITS} for seat in SEATS}
+        self._suit_strategy = {
+            seat: {suit: "" for suit in SUITS} for seat in SEATS
+        }
         self.card_to_play = {seat: [] for seat in SEATS}
-        self.voids = {seat: {suit_name: False
-                             for suit_name in SUITS} for seat in SEATS}
+        self.voids = {
+            seat: {suit_name: False for suit_name in SUITS} for seat in SEATS
+        }
         self.win_trick = {seat: False for seat in SEATS}
         # Defenders
         self.signal_card = {seat: None for seat in SEATS}
-        self._like_dislike = {seat: {suit: 0
-                                     for suit in SUITS} for seat in SEATS}
+        self._like_dislike = {
+            seat: {suit: 0 for suit in SUITS} for seat in SEATS
+        }
         self._even_odd = {seat: {suit: 0 for suit in SUITS} for seat in SEATS}
 
     def __repr__(self):
-        return f'Manager {self.suit_to_develop("N")} {self.suit_strategy("N")}'
+        return f"Manager {self.suit_to_develop('N')} {self.suit_strategy('N')}"
 
     @property
     def board(self):

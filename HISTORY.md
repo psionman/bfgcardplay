@@ -1,5 +1,8 @@
 # Version  history for bfgcardplay
 
+## Version 1.2.11 - 6 Decmber 2026
+1. Remove all references to cprint and MODULE_COLOUR
+
 ## Version 1.2.10 - 14 July 2026
 1. CARDVALUES from bridgeobjects
 
@@ -200,5 +203,3 @@
 
 ## Version 0.0.0 - 3 July 2021
 1. Created
-
-

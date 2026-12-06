@@ -1,18 +1,17 @@
-""" Generate and play random boards until it breaks."""
-import sys
+"""Generate and play random boards until it breaks."""
+
 import logging
+import sys
 from io import StringIO
 
-from bridgeobjects import Card, Trick, SEATS
-from bfgdealer import Dealer, Board
+from bfgdealer import Board, Dealer
+from bridgeobjects import SEATS, Card, Trick
+from gi.repository import Notify
 
 from bfgcardplay import next_card
 
-from gi.repository import Notify
-
-MODULE_COLOUR = 'blue'
 MAX_HANDS = 10**6
-SEPARATOR = 'x'*100
+SEPARATOR = "x" * 100
 
 
 def main():
@@ -27,7 +26,7 @@ def main():
         print(SEPARATOR)
 
         Notify.init("Card play blitz")
-        Notify.Notification.new('Error occurred').show()
+        Notify.Notification.new("Error occurred").show()
 
 
 def _generate_boards():
@@ -52,12 +51,12 @@ def _generate_boards():
 
 def display_board(count):
     if count % 10 == 0:
-        print('.', end='', flush=True)
+        print(".", end="", flush=True)
     if count and count % 1000 == 0:
         print(count)
-        print('.', end='', flush=True)
-        Notify.init('Card play blitz')
-        Notify.Notification.new(f'{count} boards processed').show()
+        print(".", end="", flush=True)
+        Notify.init("Card play blitz")
+        Notify.Notification.new(f"{count} boards processed").show()
 
 
 def update_board_after_cardplay(board: Board, card: Card) -> Board:
@@ -96,10 +95,10 @@ def get_current_player(trick: Trick) -> str:
 
 
 def halt():
-    result = input('-->')
-    if result in ['Q', 'q']:
+    result = input("-->")
+    if result in ["Q", "q"]:
         sys.exit()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

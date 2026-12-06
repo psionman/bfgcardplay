@@ -1,15 +1,14 @@
 """BfG Cardplay utilities."""
 
-from bridgeobjects import (Suit, SUITS, Card, SEATS, CARD_VALUES)
 from bfgdealer import Trick
-
-MODULE_COLOUR = 'blue'
+from bridgeobjects import CARD_VALUES, SEATS, SUITS, Card, Suit
 
 # FULL_PACK = tuple([Card(card) for card in BFG_FULL_PACK])
 
 
-def get_list_of_best_scores(candidates: dict[object, int],
-                            reverse: bool = False) -> list[object]:
+def get_list_of_best_scores(
+    candidates: dict[object, int], reverse: bool = False
+) -> list[object]:
     """Return a list of the best scoring candidates
     from a dict of candidates."""
     best_candidates = []
@@ -53,8 +52,9 @@ def get_list_of_best_suits(player: object) -> list[object]:
     return best_candidates
 
 
-def _min_max_score(candidates: dict[object, int],
-                   reverse: bool = False) -> int:
+def _min_max_score(
+    candidates: dict[object, int], reverse: bool = False
+) -> int:
     """Return the maximum score from candidates."""
     max_score = 0
     min_score = 0
@@ -72,14 +72,14 @@ def _min_max_score(candidates: dict[object, int],
 
 def other_suit_for_signals(suit: Suit) -> str:
     """Return the other suit for signalling."""
-    if suit.name == 'S':
-        other_suit = 'C'
-    elif suit.name == 'C':
-        other_suit = 'S'
-    elif suit.name == 'H':
-        other_suit = 'D'
-    elif suit.name == 'D':
-        other_suit = 'H'
+    if suit.name == "S":
+        other_suit = "C"
+    elif suit.name == "C":
+        other_suit = "S"
+    elif suit.name == "H":
+        other_suit = "D"
+    elif suit.name == "D":
+        other_suit = "H"
     return other_suit
 
 
@@ -98,8 +98,9 @@ def get_seat(trick: Trick, player_index: int) -> str:
     return SEATS[seat_index]
 
 
-def highest_remaining_card(player: object, trick: Trick,
-                           trumps: Suit = None) -> Card:
+def highest_remaining_card(
+    player: object, trick: Trick, trumps: Suit = None
+) -> Card:
     """Return the highest card remaining in hand if
     player does not win trick."""
 
@@ -127,7 +128,7 @@ def get_winning_card(trick: Trick, trumps: Suit | None) -> Card:
     for index, card in enumerate(trick.cards):
         if card_values[index] == max(card_values):
             return card
-    raise ValueError(f'No winner in {trick.cards=} {trumps=}')
+    raise ValueError(f"No winner in {trick.cards=} {trumps=}")
 
 
 def trick_card_values(trick: Trick, trumps: Suit = None) -> list[int]:
@@ -159,8 +160,9 @@ def _get_card_value(cards, index, trumps):
     return value
 
 
-def play_to_unblock(hand_to_play: list[Card],
-                    other_hand: list[Card]) -> Card | None:
+def play_to_unblock(
+    hand_to_play: list[Card], other_hand: list[Card]
+) -> Card | None:
     """Select the card to unblock the suit."""
     (long_hand, short_hand) = get_long_hand(hand_to_play, other_hand)
     if not short_hand:
@@ -189,8 +191,9 @@ def play_to_unblock(hand_to_play: list[Card],
     return None
 
 
-def _card_in_sequence(hand_to_play: list[Card],
-                      other_hand: list[Card]) -> Card | None:
+def _card_in_sequence(
+    hand_to_play: list[Card], other_hand: list[Card]
+) -> Card | None:
     """Return top of short hand if it's in a sequence."""
     (long_hand, short_hand) = get_long_hand(hand_to_play, other_hand)
     long_values, short_values = card_values(long_hand), card_values(short_hand)
@@ -206,8 +209,9 @@ def _card_in_sequence(hand_to_play: list[Card],
     return None
 
 
-def _all_low_in_short(hand_to_play: list[Card],
-                      other_hand: list[Card]) -> Card | None:
+def _all_low_in_short(
+    hand_to_play: list[Card], other_hand: list[Card]
+) -> Card | None:
     (long_hand, short_hand) = get_long_hand(hand_to_play, other_hand)
     long_values, short_values = card_values(long_hand), card_values(short_hand)
 

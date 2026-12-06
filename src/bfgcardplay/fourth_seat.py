@@ -1,17 +1,16 @@
 """Fourth seat card play."""
+
 import inspect
 
-from bridgeobjects import Card, Denomination
 from bfgdealer import Trick
-from bfgcardplay.logger import log
+from bridgeobjects import Card, Denomination
 
+from bfgcardplay.logger import log
 from bfgcardplay.player import Player
 from bfgcardplay.utilities import trick_card_values
 
-MODULE_COLOUR = 'blue'
 
-
-class FourthSeat():
+class FourthSeat:
     def __init__(self, player: Player):
         self.player = player
         self.trick = player.board.tricks[-1]
@@ -29,19 +28,20 @@ class FourthSeat():
                 if card.suit == player.trump_suit:
                     card_value += 13
                 if card_value > values[0] and card_value > values[2]:
-                    log(inspect.stack(), f'{card}')
+                    log(inspect.stack(), f"{card}")
                     return card
 
         # No cards in trick suit, look for trump winner
         elif player.trump_cards:
             for card in player.trump_cards[::-1]:
                 if card.value + 13 > values[2]:
-                    log(inspect.stack(), f'{card}')
+                    log(inspect.stack(), f"{card}")
                     return card
         return None
 
-    def _second_player_winning_trick(self, cards: list[Card], trick: Trick,
-                                     trumps: Denomination) -> bool:
+    def _second_player_winning_trick(
+        self, cards: list[Card], trick: Trick, trumps: Denomination
+    ) -> bool:
         """Return True if the second player is winning the trick."""
         values = trick_card_values(trick, trumps)
         if values[1] > values[0] and values[1] > values[2]:
