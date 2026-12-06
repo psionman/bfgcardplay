@@ -1,7 +1,9 @@
-# Version  history for bfgcardplay
+# History
 
 ## Version 1.2.11 - 6 Decmber 2026
 1. Remove all references to cprint and MODULE_COLOUR
+2. Remove _versiona and rely only on pyproject.toml
+3. Use ruff to organise imports
 
 ## Version 1.2.10 - 14 July 2026
 1. CARDVALUES from bridgeobjects
