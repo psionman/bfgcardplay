@@ -32,5 +32,9 @@ def test_play_winners():
 
 def test_underplay_tenace():
     board = boards["4"]
-    print(next_card(board))
     assert next_card(board).name[1] != ""
+
+
+def test_do_not_lead_queen():
+    board = boards["5"]
+    assert next_card(board).name != "QH"

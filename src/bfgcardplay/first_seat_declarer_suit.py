@@ -185,13 +185,14 @@ class FirstSeatDeclarerSuit(FirstSeat):
         # Holds all winners
         player = self.player
         manager = global_vars.manager
-        for suit_name, suit in SUITS.items():
+        for suit in SUITS.values():
             if suit != player.trump_suit:
                 if player.holds_all_winners_in_suit(suit):
                     manager.set_suit_to_develop(player.seat, suit)
         return None
 
     def _select_suit_with_master(self) -> Suit:
+        log(inspect.stack(), "Selecting suit with master")
         player = self.player
         if not player.opponents_trumps:
             total_cards = 0
@@ -306,6 +307,8 @@ class FirstSeatDeclarerSuit(FirstSeat):
 
     def _select_lead_card(self, suit: Suit) -> Card:
         """Return the selected lead card for declarer."""
+        log(inspect.stack(), "Selecting lead card for declarer")
+
         player = self.player
         my_cards = player.unplayed_cards[suit.name]
         partners_cards = player.partners_unplayed_cards[suit.name]
@@ -336,7 +339,7 @@ class FirstSeatDeclarerSuit(FirstSeat):
                 return log(inspect.stack(), card)
 
         # Top of doubleton
-        if len(my_cards) == 2:
+        if len(my_cards) == 2 and not my_cards[0].is_honour:
             return log(inspect.stack(), my_cards[0])
 
         # Card combinations

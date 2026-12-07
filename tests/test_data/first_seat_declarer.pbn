@@ -90,3 +90,21 @@ Pass Pass
 [Play "E"]
 H6 H4 HQ H5
 HA D6 H7 H3
+
+[Board "5"]
+[Description "30 Oct 2026 11:00:33"]
+[Dealer "S"]
+[Vulnerable "All"]
+[Deal "S:T7542.T.T98764.8 9.Q654.A532.9764 KJ83.KJ93.QJ.KQJ AQ6.A872.K.AT532"]
+[Declarer "W"]
+[Contract "3H"]
+[Auction "S"]
+Pass Pass 1S X
+Pass 2H 2NT 3H
+Pass Pass Pass
+[Play "N"]
+DQ DK D4 D2
+SA S2 S9 S3
+SQ S4 H4 S8
+C4 CJ CA C8
+S6 S5 H5 SJ

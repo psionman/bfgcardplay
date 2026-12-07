@@ -16,10 +16,10 @@ from bfgcardplay.opening_lead_suit import opening_lead_suit
 from bfgcardplay.player import Player
 from bfgcardplay.second_seat_declarer import SecondSeatDeclarer
 from bfgcardplay.second_seat_defender import SecondSeatDefender
-from bfgcardplay.third_seat_declarer import ThirdSeatDeclarer
-from bfgcardplay.third_seat_defender import ThirdSeatDefender
 
 # from .double_dummy import double_dummy_suggestion
+from bfgcardplay.third_seat_declarer import ThirdSeatDeclarer
+from bfgcardplay.third_seat_defender import ThirdSeatDefender
 
 
 def next_card(board: Board, use_double_dummy: bool = False) -> Card | None:
