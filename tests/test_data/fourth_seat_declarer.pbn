@@ -3,8 +3,8 @@
 [Dealer "E"]
 [Vulnerable "NS"]
 [Deal "E:T832.T84.AK.T982 Q9.KQ.QJ842.KQ63 J54.AJ965.965.AJ AK76.732.T73.754"]
-[Declarer S]
-[Contract 2NT]
+[Declarer "S"]
+[Contract "2NT"]
 [Auction "E"]
 Pass 1D 1H 1S
 2H 2NT Pass Pass
@@ -20,8 +20,8 @@ H9 H7 H4
 [Dealer "S"]
 [Vulnerable "None"]
 [Deal "S:Q6.AKJ.K43.Q6432 KJ7.QT976.J982.A T8432.3.765.KT87 A95.8542.AQT.J95"]
-[Declarer S]
-[Contract 5C]
+[Declarer "S"]
+[Contract "5C"]
 [Auction "S"]
 1C 1H 1S 2H
 Pass Pass 3C 4H

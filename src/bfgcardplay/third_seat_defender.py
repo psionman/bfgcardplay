@@ -190,6 +190,14 @@ class ThirdSeatDefender(ThirdSeat):
         if card:
             return card
 
+        # Play low if trumped
+        if (
+            self.player.trump_suit
+            and self.trick.cards[-1].suit == self.player.trump_suit
+            and self.trick.suit != self.player.trump_suit
+        ):
+            return self.cards[-1]
+
         # Defeat contract if possible
         card = self._defeat_contract()
         if card:

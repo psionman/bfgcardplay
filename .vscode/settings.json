@@ -1,3 +1,25 @@
 {
-    "python.languageServer": "None"
+    "workbench.colorCustomizations": {
+        // =========================
+        // Title Bar colours
+        // =========================
+        "titleBar.activeBackground": "#33e4ff",
+        "titleBar.activeForeground": "#15202b",
+        "titleBar.inactiveForeground": "#15202b99",
+        // =========================
+        // Breadcrumb colours
+        // =========================
+        "breadcrumb.foreground": "#ff6533",
+        // =========================
+    "activityBar.activeBackground": "#9ee8f4",
+    "activityBar.background": "#33e4ff",
+    "activityBar.foreground": "#000000",
+    "activityBarBadge.background": "#ffffff",
+    "activityBar.inactiveForeground": "#000000",
+    "activityBarBadge.foreground": "#000000",
+    "statusBar.background": "#33e4ff",
+    "statusBar.foreground": "#e7e7e7",
+    "statusBarItem.hoverBackground": "#00b300",
+    },
+    "python.languageServer": "None",
 }

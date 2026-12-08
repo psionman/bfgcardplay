@@ -1,11 +1,15 @@
 # History
 
+## Version 1.2.12 - 8 Decmber 2026
+1. improve logging
+2. Bring tests into line with bridgeobjects
+
+
 ## Version 1.2.11 - 6 Decmber 2026
 1. Remove all references to cprint and MODULE_COLOUR
 2. Remove _version and rely only on pyproject.toml
 3. Use ruff to organise imports
 4. reorganise tests
-
 ## Version 1.2.10 - 14 July 2026
 1. CARDVALUES from bridgeobjects
 

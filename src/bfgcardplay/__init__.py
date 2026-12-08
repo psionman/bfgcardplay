@@ -15,7 +15,7 @@ __app_name__ = "bfgcardplay"
 
 meta = metadata(__app_name__)
 __summary__: str = meta["Summary"]
-__author__: str = meta["Author"]
+__author__: str = meta["Author"] or "Unknown"
 
 
 def _get_version() -> str:

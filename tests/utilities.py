@@ -11,7 +11,7 @@ def get_boards(file_name: str) -> dict[str, object]:
     raw_boards = load_pbn(board_path)[event_number].boards
     boards = {}
     for board in raw_boards:
-        boards[board.identifier] = board
+        boards[str(board.number)] = board
         played_cards = []
         for trick in board.tricks:
             played_cards += trick.cards

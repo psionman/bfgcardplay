@@ -3,8 +3,8 @@
 [Dealer "W"]
 [Vulnerable "All"]
 [Deal "W:8.J73.AK654.AK82 AJT75.AT62.J3.T3 Q32.K94.T87.Q974 K964.Q85.Q92.J65"]
-[Declarer N]
-[Contract 2S]
+[Declarer "N"]
+[Contract "2S"]
 [Auction "W"]
 1D 1S 1NT 2S
 Pass Pass Pass
@@ -24,8 +24,8 @@ HA
 [Dealer "N"]
 [Vulnerable "EW"]
 [Deal "N:AT854.JT.7.AJ876 3.AK976.AK942.K2 KQJ72.Q843.QT.QT 96.52.J8653.9543"]
-[Declarer S]
-[Contract 4S]
+[Declarer "S"]
+[Contract "4S"]
 [Auction "N"]
 Pass 1H 1S Pass
 3S 4D 4S Pass

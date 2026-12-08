@@ -1,8 +1,8 @@
 [Board "0"]
 [Dealer "S"]
 [Deal "S:AQ2.752.8742.K93 J93.K3.AK9653.84 874.QJT.QJT.QJ65 KT65.A9864..AT72"]
-[Declarer W]
-[Contract 3NT]
+[Declarer "W"]
+[Contract "3NT"]
 [Auction "S"]
 Pass 1D Pass 1H
 Pass 2D Pass 3C
@@ -21,8 +21,8 @@ H3 HJ HA H7
 [Dealer "W"]
 [Vulnerable "None"]
 [Deal "W:JT873.A75.Q.8532 KQ5.T8642.875.Q4 4.KQJ.AJ432.AJT7 A962.93.KT96.K96"]
-[Declarer N]
-[Contract 3NT]
+[Declarer "N"]
+[Contract "3NT"]
 [Auction "W"]
 Pass 3NT Pass Pass
 Pass
@@ -38,8 +38,8 @@ D2 D9 C2 D7
 [Dealer "W"]
 [Vulnerable "None"]
 [Deal "W:JT873.A75.Q.8532 KQ5.T8642.875.Q4 4.KQJ.AJ432.AJT7 A962.93.KT96.K96"]
-[Declarer N]
-[Contract 3NT]
+[Declarer "N"]
+[Contract "3NT"]
 [Auction "W"]
 Pass 3NT Pass Pass
 Pass
@@ -59,8 +59,8 @@ D8 D4 DT C5
 [Dealer "N"]
 [Vulnerable "EW"]
 [Deal "N:764.754.T53.T964 QJ3.KQJ.J742.KQJ T985.AT82.KQ.A82 AK2.963.A986.753"]
-[Declarer W]
-[Contract 3NT]
+[Declarer "W"]
+[Contract "3NT"]
 [Auction "N"]
 Pass 1D Pass 2NT
 Pass 3NT Pass Pass
@@ -82,8 +82,8 @@ C7 C9 CQ C8
 [Dealer "S"]
 [Vulnerable "EW"]
 [Deal "S:A4.9843.943.AJ83 QJT7.AQJ2.Q7.KQ9 K986.5.AKJT6.762 532.KT76.852.T54"]
-[Declarer N]
-[Contract 2D]
+[Declarer "N"]
+[Contract "2D"]
 [Auction "S"]
 Pass 1H 2D Pass
 Pass Pass

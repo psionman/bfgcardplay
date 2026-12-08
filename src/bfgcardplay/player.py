@@ -24,7 +24,7 @@ class Player:
         self.seat = self._get_seat()
         self.seat_index = SEATS.index(self.seat)
         self.partner_seat = self._get_partners_seat(self.seat)
-        self.declarer = board.contract.declarer
+        self.declarer = board.declarer
         self.declarer_index = SEATS.index(self.declarer)
         self.is_declarer = self.seat == self.declarer
         self.dummy_index = (self.declarer_index + 2) % 4
